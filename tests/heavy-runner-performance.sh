@@ -33,6 +33,14 @@ grep -Fq 'runner_activity "$runner"' "$TARGET" ||
   fail "comparison does not fail closed on runner activity"
 pass "comparison is serialized against jobs and cleanup"
 
+grep -Fq 'SAMPLES=1' "$TARGET" ||
+  fail "default comparison must stay bounded to one interleaved round"
+grep -Fq 'timeout "$IO_PROBE_TIMEOUT_SECONDS"' "$TARGET" ||
+  fail "storage probe has no execution timeout"
+grep -Fq 'timeout "$POSTGRES_PROBE_TIMEOUT_SECONDS"' "$TARGET" ||
+  fail "PostgreSQL probe has no execution timeout"
+pass "operational probes are time-bounded under runner leases"
+
 grep -Fq 'pgvector/pgvector:pg16' "$TARGET" ||
   fail "default PostgreSQL probe does not match the consumer image"
 grep -Fq 'docker image inspect "$POSTGRES_IMAGE"' "$TARGET" ||
