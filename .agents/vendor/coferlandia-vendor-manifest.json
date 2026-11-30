@@ -204,6 +204,24 @@
       "sha256": "aa0a9ca6aca621f5ca6bc9d93917fbfd72fc491f70b04df61eb25be4657a2d31"
     },
     {
+      "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/CHANGELOG.md",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/CHANGELOG.md",
+      "sha256": "0d3b8422a8e180128689613ea1ff97c90934cfdfb04806d9067c1c4155e7224b"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/references/consistency-state-machine.md",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/references/consistency-state-machine.md",
+      "sha256": "e35cadf381ca833586365add3336e63ce5e93dc83b3e28074993ebae66f4c479"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/SKILL.md",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/SKILL.md",
+      "sha256": "9cd47e282104a21be4f6367e35a3044665befb5d92d7a900802d4575dd57feb7"
+    },
+    {
       "family": "skill:local-ci",
       "source_path": "skills/engineering/local-ci/CHANGELOG.md",
       "consumer_path": ".agents/skills/local-ci/CHANGELOG.md",
@@ -340,6 +358,18 @@
       "source_path": "skills/content/project-documentation-archivist/references/workflow.md",
       "consumer_path": ".agents/skills/project-documentation-archivist/references/workflow.md",
       "sha256": "8abff69199ab10c8cfda069651ca7f830df05d679971e0a2c60e6acf4f975b0f"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/scripts/github_migration.py",
+      "consumer_path": ".agents/skills/project-documentation-archivist/scripts/github_migration.py",
+      "sha256": "7c3b906ca997ddf4cd9dcf5453a0984d09224dedeae78b3660fd537f76b8a1ed"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/scripts/validate_catalog.py",
+      "consumer_path": ".agents/skills/project-documentation-archivist/scripts/validate_catalog.py",
+      "sha256": "eb0039f0af90e62fb7481eed7e64bd505e3c5351e70906456a3ceb6ccf8411aa"
     },
     {
       "family": "skill:project-documentation-archivist",
