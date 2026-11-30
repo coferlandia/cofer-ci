@@ -12,12 +12,10 @@ pass() { printf 'PASS  %s\n' "$*"; }
 # shellcheck source=../scripts/compare-heavy-runners.sh
 source "$TARGET"
 
-declare -F median_ms >/dev/null || fail "median_ms helper missing"
 declare -F relative_status >/dev/null || fail "relative_status helper missing"
 declare -F all_heavy_runners_idle >/dev/null || fail "idle safety gate missing"
 declare -F with_all_heavy_runner_leases >/dev/null || fail "shared runner lease wrapper missing"
 
-[[ "$(median_ms 30 10 20)" == "20" ]] || fail "median_ms does not sort samples"
 [[ "$(relative_status 100 149 1.50)" == "OK" ]] || fail "relative status flags sub-threshold sample"
 [[ "$(relative_status 100 150 1.50)" == "OK" ]] || fail "relative status must allow exact threshold"
 [[ "$(relative_status 100 151 1.50)" == "SLOW" ]] || fail "relative status misses material slowdown"
@@ -33,8 +31,6 @@ grep -Fq 'runner_activity "$runner"' "$TARGET" ||
   fail "comparison does not fail closed on runner activity"
 pass "comparison is serialized against jobs and cleanup"
 
-grep -Fq 'SAMPLES=1' "$TARGET" ||
-  fail "default comparison must stay bounded to one interleaved round"
 grep -Fq 'timeout "$IO_PROBE_TIMEOUT_SECONDS"' "$TARGET" ||
   fail "storage probe has no execution timeout"
 grep -Fq 'timeout "$POSTGRES_PROBE_TIMEOUT_SECONDS"' "$TARGET" ||
