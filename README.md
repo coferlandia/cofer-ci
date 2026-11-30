@@ -2,7 +2,7 @@
 
 Servidor self-hosted de GitHub Actions para ejecutar hasta **tres jobs pesados concurrentes** y un Gate liviano independiente en una VM compartida, sin exponer el Docker productivo del host.
 
-Versión del código: **0.4.4**
+Versión del código: **0.4.5**
 
 ## Arquitectura
 
@@ -51,6 +51,7 @@ Antes de habilitar tres jobs pesados simultáneos en una VM compartida, validar 
 
 ```bash
 sudo ./scripts/status.sh
+sudo bash scripts/compare-heavy-runners.sh
 ./scripts/start.sh
 ./scripts/stop.sh
 ./scripts/restart.sh
