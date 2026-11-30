@@ -63,6 +63,10 @@ grep -Fq 'compose_timeout "$CONTROL_TIMEOUT_SECONDS" exec -T "$runner" \' "$TARG
   fail "PostgreSQL container start must use the control timeout"
 grep -Fq 'compose_timeout "$POSTGRES_READY_TIMEOUT_SECONDS" exec -T "$runner" bash -s -- "$name"' "$TARGET" ||
   fail "PostgreSQL readiness must have its own timeout"
+grep -Fq "PostgreSQL init process complete; ready for start up." "$TARGET" ||
+  fail "PostgreSQL readiness must wait for official init-complete marker"
+grep -Fq 'stable=$((stable + 1))' "$TARGET" ||
+  fail "PostgreSQL readiness must require stable final-server readiness"
 grep -Fq 'compose_timeout "$POSTGRES_PROBE_TIMEOUT_SECONDS" exec -T "$runner" bash -s -- "$name"' "$TARGET" ||
   fail "PostgreSQL workload must have its own timeout"
 declare -F postgres_probe_cleanup >/dev/null ||
@@ -124,6 +128,10 @@ case "${1:-}" in
     }
     printf 'fake-container-id\n'
     ;;
+  logs)
+    printf '%s\n' 'PostgreSQL init process complete; ready for start up.'
+    exit 0
+    ;;
   exec|rm)
     exit 0
     ;;
@@ -159,8 +167,10 @@ pg_ms="$(postgres_probe_ms runner-01)" ||
   fail "PostgreSQL probe did not return numeric milliseconds"
 grep -Fq 'run -d --rm --name coferlandia-parity-pg-01-' "$FAKE_DOCKER_LOG" ||
   fail "PostgreSQL probe did not start a disposable container"
-grep -Fq 'exec ' "$FAKE_DOCKER_LOG" ||
-  fail "PostgreSQL probe did not execute readiness/workload commands"
+grep -Fq 'logs coferlandia-parity-pg-01-' "$FAKE_DOCKER_LOG" ||
+  fail "PostgreSQL probe did not wait for init-complete log marker"
+grep -Fq 'exec coferlandia-parity-pg-01-' "$FAKE_DOCKER_LOG" ||
+  fail "PostgreSQL probe did not execute final readiness/workload commands"
 grep -Fq 'rm -f coferlandia-parity-pg-01-' "$FAKE_DOCKER_LOG" ||
   fail "PostgreSQL probe did not clean up its disposable container"
 
