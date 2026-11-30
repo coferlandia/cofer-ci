@@ -164,7 +164,7 @@ print_context() {
 
 io_probe_ms() {
   local runner="$1" index="${1##*-}" file
-  file="/cache/tmp/.coferlandia-parity-${index}-$"
+  file="/cache/tmp/.coferlandia-parity-${index}-$$"
 
   if compose_timeout "$IO_PROBE_TIMEOUT_SECONDS" exec -T "$runner" bash -s -- "$file" <<'PROBE'
 set -Eeuo pipefail
@@ -210,7 +210,7 @@ check_postgres_image() {
 
 postgres_probe_ms() {
   local runner="$1" index="${1##*-}" name
-  name="coferlandia-parity-pg-${index}-$"
+  name="coferlandia-parity-pg-${index}-$$"
 
   if compose_timeout "$POSTGRES_PROBE_TIMEOUT_SECONDS" exec -T "$runner" bash -s -- "$POSTGRES_IMAGE" "$name" <<'PROBE'
 set -Eeuo pipefail
