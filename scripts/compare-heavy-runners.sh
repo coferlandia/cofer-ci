@@ -267,7 +267,7 @@ set -Eeuo pipefail
 name="$1"
 
 start=$(date +%s%N)
-docker exec "$name" psql -v ON_ERROR_STOP=1 -U probe -d probe -q <<'SQL'
+docker exec -i "$name" psql -v ON_ERROR_STOP=1 -U probe -d probe -q <<'SQL'
 CREATE TABLE probe_data AS
 SELECT g AS id, md5(g::text) AS payload
 FROM generate_series(1, 100000) AS g;

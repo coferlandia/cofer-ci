@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Corregido el setup SQL del microprobe PostgreSQL para ejecutar `psql` con `docker exec -i`; el heredoc de creación de las 100k filas llega ahora realmente al proceso dentro del contenedor.
+
+- La validación de `cofer-ci` ejecuta ahora el `postgres_probe_ms` real dos veces contra `pgvector/pgvector:pg16` en Docker dentro de GitHub Actions, verificando init completo, readiness final, workload de 100k filas, timing numérico y cleanup antes de permitir un release.
+
 - El comparador espera ahora el fin explícito de la inicialización del entrypoint oficial de PostgreSQL y dos éxitos consecutivos de `pg_isready` antes de iniciar el workload, evitando confundir el servidor temporal de init con el servidor final.
 
 - Separadas las fases del microprobe PostgreSQL: arranque, readiness y workload medido tienen límites independientes; el timeout de 20 s ya no se consume esperando que PostgreSQL arranque y el contenedor descartable se limpia explícitamente en todos los caminos.
