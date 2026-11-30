@@ -21,6 +21,7 @@ for executable in \
   hooks/runner-lease.sh \
   runner/entrypoint.sh \
   scripts/cleanup-guards.sh \
+  scripts/compare-heavy-runners.sh \
   scripts/loop-maintenance.sh \
   scripts/storage-policy.sh; do
   if [[ -x "$executable" ]]; then
