@@ -53,6 +53,12 @@ grep -Fq 'compose_timeout "$POSTGRES_PROBE_TIMEOUT_SECONDS" exec' "$TARGET" ||
   fail "PostgreSQL probe bypasses executable compose timeout helper"
 pass "operational probes are time-bounded around executable docker compose"
 
+[[ "$(grep -Fc 'set -Eeuo pipefail' "$TARGET")" -eq 1 ]] ||
+  fail "POSIX sh probe bodies must not use Bash-only pipefail"
+[[ "$(grep -Fc 'set -eu' "$TARGET")" -ge 2 ]] ||
+  fail "POSIX sh probe bodies must enable portable fail-fast options"
+pass "probe shell bodies remain POSIX-compatible"
+
 grep -Fq 'pgvector/pgvector:pg16' "$TARGET" ||
   fail "default PostgreSQL probe does not match the consumer image"
 grep -Fq 'docker image inspect "$POSTGRES_IMAGE"' "$TARGET" ||
