@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: validate check register unregister start stop restart status verify cleanup update logs test-telegram survey-before survey-after survey-during
+.PHONY: validate check register unregister start stop restart status verify compare-runners cleanup update logs test-telegram survey-before survey-after survey-during
 
 validate:
 	./scripts/validate-package.sh
@@ -28,6 +28,9 @@ status:
 
 verify:
 	./scripts/verify-installation.sh
+
+compare-runners:
+	sudo bash scripts/compare-heavy-runners.sh
 
 cleanup:
 	sudo ./scripts/cleanup.sh
