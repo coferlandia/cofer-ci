@@ -101,6 +101,13 @@ grep -q 'RUNNER_CACHE_PRESSURE_PERCENT' compose.yml &&
   fail "Compose debe exponer los umbrales de presión de cache"
 
 for test_script in tests/*.sh; do
+  case "$test_script" in
+    *-integration.sh)
+      printf 'SKIP  Integration test (CI step): %s\n' "$test_script"
+      continue
+      ;;
+  esac
+
   if bash "$test_script"; then
     ok "Test $test_script"
   else
