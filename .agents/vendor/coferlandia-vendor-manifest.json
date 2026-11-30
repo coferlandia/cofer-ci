@@ -277,6 +277,12 @@
     },
     {
       "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/scripts/release_publisher/semver.py",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/scripts/release_publisher/semver.py",
+      "sha256": "f87af5a9dff11e9fc3da30bffff4737ea3ef121c570f2948bed5abaea7c0343b"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
       "source_path": "skills/ops/coferlandia-release-publisher/SKILL.md",
       "consumer_path": ".agents/skills/coferlandia-release-publisher/SKILL.md",
       "sha256": "9cd47e282104a21be4f6367e35a3044665befb5d92d7a900802d4575dd57feb7"
@@ -480,5 +486,5 @@
       "sha256": "101dd4674a93cf1ac012735b757a3925da4e63a9256a3c8caee511d8c52f6e53"
     }
   ],
-  "manifest_fingerprint": "PENDING"
+  "manifest_fingerprint": "50a9aa947bb6b01fab4cd9a9c25657c66379f704e3dc05ca4c17a72e0d06bcc0"
 }

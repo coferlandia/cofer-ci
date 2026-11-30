@@ -1,0 +1,76 @@
+# Runbook
+
+## Propósito
+Consolidar los procedimientos mínimos para desarrollar, validar y operar Coferlandia CI Runner. El detalle profundo permanece en `docs/`.
+
+## Entornos
+- Desarrollo/validación: checkout con Bash, Docker, Docker Compose y Python 3.
+- Operación: VM Coferlandia con filesystem CI bajo `/srv/coferlandia-ci`.
+- GitHub Actions: tres heavy runners `coferlandia-ci` y un Gate `coferlandia-ci-gate`.
+
+## Requisitos
+- Bash y utilidades requeridas por los scripts.
+- Docker Engine + Docker Compose para validación completa.
+- Python 3.11+ para tooling vendorizado/Archivist.
+- Acceso administrativo sólo para operaciones host-level.
+
+## Configuración
+- Partir de `.env.example` para configuración local.
+- El monitoreo sensible usa `/etc/coferlandia-ci-watchdog.env` con permisos `0600`.
+- No versionar tokens, PAT, claves SSH ni secretos productivos.
+
+## Validación de desarrollo
+
+```bash
+./scripts/validate-package.sh
+```
+
+Incluye sintaxis Bash, contrato Compose, tests del paquete, integridad del vendoring y catálogo Archivist.
+
+## Estado y health checks
+
+```bash
+sudo ./scripts/status.sh
+docker compose ps
+docker compose logs --tail=200 runner-01 runner-02 runner-03 runner-04
+sudo ./scripts/verify-installation.sh
+sudo bash scripts/compare-heavy-runners.sh
+```
+
+El comparador de performance se usa sólo con los heavy runners idle.
+
+## Mantenimiento
+
+```bash
+sudo ./scripts/cleanup.sh --dry-run
+sudo ./scripts/cleanup.sh
+./scripts/update.sh
+```
+
+Actualizar imágenes sólo con los cuatro runners idle. `busy` y `unknown` nunca autorizan borrado.
+
+## Actualizar Coferlandia Skills
+1. Elegir versión y revisión exacta de `coferlandia/coferlandia-skills`.
+2. Re-vendorizar los artefactos seleccionados sin editar su contenido.
+3. Regenerar manifest y provenance.
+4. Ejecutar `./scripts/validate-package.sh`.
+5. Revisar cambios de contrato antes de integrar.
+
+## Deploy
+Seguir `docs/UPGRADE.md` para una instalación existente y `docs/CLEAN_INSTALL.md` para una instalación limpia. No mezclar una actualización de código con una intervención live no solicitada.
+
+## Troubleshooting
+- `docs/TROUBLESHOOTING.md`
+- `docs/MAINTENANCE.md`
+- `docs/MONITORING.md`
+- `docs/NETWORKING.md`
+- `docs/SECURITY.md`
+
+## Backups
+Las credenciales de runner normalmente se regeneran mediante registro. Si se requiere backup temporal, usar el procedimiento de `docs/MAINTENANCE.md`; el archivo contiene secretos.
+
+## Riesgos operativos conocidos
+- DinD privilegiado comparte el kernel de la VM.
+- Los workflows deben ser confiables.
+- Reclaim y probes no deben competir con jobs activos.
+- El filesystem sparse requiere `fstrim` verificado para devolver bloques al host.
