@@ -15,6 +15,7 @@ source "$TARGET"
 declare -F relative_status >/dev/null || fail "relative_status helper missing"
 declare -F all_heavy_runners_idle >/dev/null || fail "idle safety gate missing"
 declare -F with_all_heavy_runner_leases >/dev/null || fail "shared runner lease wrapper missing"
+declare -F compose_timeout >/dev/null || fail "compose timeout helper missing"
 
 [[ "$(relative_status 100 149 1.50)" == "OK" ]] || fail "relative status flags sub-threshold sample"
 [[ "$(relative_status 100 150 1.50)" == "OK" ]] || fail "relative status must allow exact threshold"
@@ -31,11 +32,26 @@ grep -Fq 'runner_activity "$runner"' "$TARGET" ||
   fail "comparison does not fail closed on runner activity"
 pass "comparison is serialized against jobs and cleanup"
 
-grep -Fq 'timeout "$IO_PROBE_TIMEOUT_SECONDS"' "$TARGET" ||
-  fail "storage probe has no execution timeout"
-grep -Fq 'timeout "$POSTGRES_PROBE_TIMEOUT_SECONDS"' "$TARGET" ||
-  fail "PostgreSQL probe has no execution timeout"
-pass "operational probes are time-bounded under runner leases"
+PROJECT_DIR=/tmp/cofer-ci-test-project
+ENV_FILE=/tmp/cofer-ci-test.env
+timeout() {
+  [[ "$1" == "7" ]] || return 90
+  shift
+  [[ "$1" == "docker" && "$2" == "compose" ]] || return 91
+  [[ "$3" == "--project-directory" && "$4" == "$PROJECT_DIR" ]] || return 92
+  [[ "$5" == "--env-file" && "$6" == "$ENV_FILE" ]] || return 93
+  [[ "$7" == "ps" ]] || return 94
+}
+compose_timeout 7 ps || fail "compose timeout does not execute docker compose externally"
+unset -f timeout
+
+grep -Fq 'compose_timeout "$CONTROL_TIMEOUT_SECONDS" exec' "$TARGET" ||
+  fail "control probes bypass executable compose timeout helper"
+grep -Fq 'compose_timeout "$IO_PROBE_TIMEOUT_SECONDS" exec' "$TARGET" ||
+  fail "storage probe bypasses executable compose timeout helper"
+grep -Fq 'compose_timeout "$POSTGRES_PROBE_TIMEOUT_SECONDS" exec' "$TARGET" ||
+  fail "PostgreSQL probe bypasses executable compose timeout helper"
+pass "operational probes are time-bounded around executable docker compose"
 
 grep -Fq 'pgvector/pgvector:pg16' "$TARGET" ||
   fail "default PostgreSQL probe does not match the consumer image"
