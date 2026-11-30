@@ -53,11 +53,11 @@ grep -Fq 'compose_timeout "$POSTGRES_PROBE_TIMEOUT_SECONDS" exec' "$TARGET" ||
   fail "PostgreSQL probe bypasses executable compose timeout helper"
 pass "operational probes are time-bounded around executable docker compose"
 
-[[ "$(grep -Fc 'set -Eeuo pipefail' "$TARGET")" -eq 1 ]] ||
-  fail "POSIX sh probe bodies must not use Bash-only pipefail"
-[[ "$(grep -Fc 'set -eu' "$TARGET")" -ge 2 ]] ||
-  fail "POSIX sh probe bodies must enable portable fail-fast options"
-pass "probe shell bodies remain POSIX-compatible"
+grep -Fq 'exec -T "$runner" bash -s -- "$file"' "$TARGET" ||
+  fail "storage probe must execute explicitly with Bash"
+grep -Fq 'exec -T "$runner" bash -s -- "$POSTGRES_IMAGE" "$name"' "$TARGET" ||
+  fail "PostgreSQL probe must execute explicitly with Bash"
+pass "probe shell runtime is explicit"
 
 grep -Fq 'pgvector/pgvector:pg16' "$TARGET" ||
   fail "default PostgreSQL probe does not match the consumer image"
@@ -76,5 +76,74 @@ grep -Fq 'cpu.stat' "$TARGET" || fail "CPU throttling evidence missing"
 grep -Fq 'memory.events' "$TARGET" || fail "memory cgroup evidence missing"
 grep -Fq '/cache/tmp' "$TARGET" || fail "runner storage latency probe missing"
 pass "comparison records requested infrastructure evidence"
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/bin"
+
+cat > "$tmp/bin/dd" <<'FAKE_DD'
+#!/usr/bin/env bash
+exit 0
+FAKE_DD
+
+cat > "$tmp/bin/docker" <<'FAKE_DOCKER'
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+case "${1:-}" in
+  run)
+    shift
+    name=""
+    while (( $# )); do
+      case "$1" in
+        --name)
+          name="${2:-}"
+          shift 2
+          ;;
+        *)
+          shift
+          ;;
+      esac
+    done
+    [[ "$name" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || {
+      printf 'invalid fake container name: %s\n' "$name" >&2
+      exit 125
+    }
+    printf 'fake-container-id\n'
+    ;;
+  exec|rm)
+    exit 0
+    ;;
+  *)
+    exit 0
+    ;;
+esac
+FAKE_DOCKER
+
+chmod +x "$tmp/bin/dd" "$tmp/bin/docker"
+
+real_path="$PATH"
+PATH="$tmp/bin:$PATH"
+
+compose_timeout() {
+  local seconds="$1"
+  shift
+  [[ "$1" == exec && "$2" == -T ]] || return 96
+  shift 3
+  timeout "$seconds" "$@"
+}
+
+io_ms="$(io_probe_ms runner-01)" ||
+  fail "storage probe body does not execute under the test harness"
+[[ "$io_ms" =~ ^[0-9]+$ ]] ||
+  fail "storage probe did not return numeric milliseconds"
+
+pg_ms="$(postgres_probe_ms runner-01)" ||
+  fail "PostgreSQL probe body does not execute under the test harness"
+[[ "$pg_ms" =~ ^[0-9]+$ ]] ||
+  fail "PostgreSQL probe did not return numeric milliseconds"
+
+PATH="$real_path"
+pass "timed probe bodies execute with valid temporary identifiers"
 
 printf '\nheavy runner performance tests passed\n'
