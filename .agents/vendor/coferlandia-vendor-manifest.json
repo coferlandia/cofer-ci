@@ -7,6 +7,12 @@
   "entries": [
     {
       "family": "delivery",
+      "source_path": "_protocol/delivery/ci-profile.schema.json",
+      "consumer_path": "_protocol/delivery/ci-profile.schema.json",
+      "sha256": "9e4adebf99430cf44f29a8d16b7c0d7f26a22a784162b4bb75f582b4bd99386c"
+    },
+    {
+      "family": "delivery",
       "source_path": "_protocol/delivery/DELIVERY_PROTOCOL.md",
       "consumer_path": "_protocol/delivery/DELIVERY_PROTOCOL.md",
       "sha256": "8fc0089be3c42590affbeaa88ebaefad4277e6ffd7525470c132dd0ed725bd72"
@@ -16,6 +22,12 @@
       "source_path": "_protocol/delivery/DEVELOPMENT_VALIDATION.md",
       "consumer_path": "_protocol/delivery/DEVELOPMENT_VALIDATION.md",
       "sha256": "a9aaca6fd47b56c2cbcbd549340443ae42e312c229ed04d3ded00cf59f220f59"
+    },
+    {
+      "family": "delivery",
+      "source_path": "_protocol/delivery/development-validation.schema.json",
+      "consumer_path": "_protocol/delivery/development-validation.schema.json",
+      "sha256": "00faf4d08e172b3bcfe0ff717348ee83b214f1cef88f2acf622b984d24c76ba9"
     },
     {
       "family": "delivery",
@@ -40,6 +52,18 @@
       "source_path": "_protocol/delivery/READY_FOR_MERGE.md",
       "consumer_path": "_protocol/delivery/READY_FOR_MERGE.md",
       "sha256": "4c01318e352206259bec612dcfa3457e4525742a8230737728fb568aff5c2e59"
+    },
+    {
+      "family": "delivery",
+      "source_path": "_protocol/delivery/READY_FOR_RELEASE.md",
+      "consumer_path": "_protocol/delivery/READY_FOR_RELEASE.md",
+      "sha256": "8bf0c884265ea78689c419a8ea804011ac3483820a7c5f7ec5608e84a67de99e"
+    },
+    {
+      "family": "delivery",
+      "source_path": "_protocol/delivery/REQUALIFICATION.md",
+      "consumer_path": "_protocol/delivery/REQUALIFICATION.md",
+      "sha256": "cc46604bc6180a3b88acee838dda95429956bbb227bd4a5d2f834625a5424bdc"
     },
     {
       "family": "prompts",
