@@ -6,16 +6,16 @@
   "source_revision": "810d640134041625400ac174f04d2f14304dee2e",
   "entries": [
     {
+      "family": "delivery",
+      "source_path": "_protocol/delivery/DELIVERY_PROTOCOL.md",
+      "consumer_path": "_protocol/delivery/DELIVERY_PROTOCOL.md",
+      "sha256": "8fc0089be3c42590affbeaa88ebaefad4277e6ffd7525470c132dd0ed725bd72"
+    },
+    {
       "family": "prompts",
       "source_path": "prompts/BOOTSTRAP.md",
       "consumer_path": ".agents/prompts/BOOTSTRAP.md",
       "sha256": "9ffc88211bb32d974092430eb2e0086bf76b991169a9affbff650dafc1ac06a2"
-    },
-    {
-      "family": "prompts",
-      "source_path": "prompts/INDEX.md",
-      "consumer_path": ".agents/prompts/INDEX.md",
-      "sha256": "26ef0165412426246bcaa802c4cfe6ec03554497ba70ba90114dbaf3d6354f17"
     },
     {
       "family": "prompts",
@@ -34,6 +34,36 @@
       "source_path": "prompts/chat-reviewer.md",
       "consumer_path": ".agents/prompts/chat-reviewer.md",
       "sha256": "e4bffc051e278af2ded7b192284cac345cbc8efdc49e7c8cbf7d4ed25af17dad"
+    },
+    {
+      "family": "prompts",
+      "source_path": "prompts/ci.md",
+      "consumer_path": ".agents/prompts/ci.md",
+      "sha256": "de9221e7936c15595247717cd98a08bfa19985afe8a2a6640f01d1f6253df525"
+    },
+    {
+      "family": "prompts",
+      "source_path": "prompts/hotfix.md",
+      "consumer_path": ".agents/prompts/hotfix.md",
+      "sha256": "9455e21e73022fc7dc7fa650015700553fd8c37d51e6368ebc26f87c68e00e57"
+    },
+    {
+      "family": "prompts",
+      "source_path": "prompts/INDEX.md",
+      "consumer_path": ".agents/prompts/INDEX.md",
+      "sha256": "26ef0165412426246bcaa802c4cfe6ec03554497ba70ba90114dbaf3d6354f17"
+    },
+    {
+      "family": "prompts",
+      "source_path": "prompts/merge.md",
+      "consumer_path": ".agents/prompts/merge.md",
+      "sha256": "fb601e3263ffefc3983f7fbbcc6c7d26bf8805e246d14402eb1f1413c6e9dcd1"
+    },
+    {
+      "family": "prompts",
+      "source_path": "prompts/registry.json",
+      "consumer_path": ".agents/prompts/registry.json",
+      "sha256": "1816c7ae440d8e8f828a11eaec0a4acc7941840f5d6e0639aa9a3f5bafc16a69"
     }
   ],
   "manifest_fingerprint": "PENDING"
