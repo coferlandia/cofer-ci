@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- El comparador espera ahora el fin explícito de la inicialización del entrypoint oficial de PostgreSQL y dos éxitos consecutivos de `pg_isready` antes de iniciar el workload, evitando confundir el servidor temporal de init con el servidor final.
+
 - Separadas las fases del microprobe PostgreSQL: arranque, readiness y workload medido tienen límites independientes; el timeout de 20 s ya no se consume esperando que PostgreSQL arranque y el contenedor descartable se limpia explícitamente en todos los caminos.
 
 - Endurecidos los probes del comparador de heavy runners: se ejecutan explícitamente con Bash, usan identificadores temporales válidos y la suite ahora ejecuta realmente los cuerpos de storage/PostgreSQL con un harness simulado para detectar fallas antes del despliegue.
