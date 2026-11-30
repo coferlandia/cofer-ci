@@ -120,6 +120,36 @@
       "sha256": "1816c7ae440d8e8f828a11eaec0a4acc7941840f5d6e0639aa9a3f5bafc16a69"
     },
     {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/CHANGELOG.md",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/CHANGELOG.md",
+      "sha256": "fc4e219cf0d5b71c54b09254cc89d81c8de175eb202ad2955dc31a6571887842"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/references/authority-and-staleness.md",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/references/authority-and-staleness.md",
+      "sha256": "95823dd8c36fc3e10bef1773276b7c39987467e20f13ad9e90800923cfa386bb"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/references/development-validation-contract.md",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/references/development-validation-contract.md",
+      "sha256": "d0fe7bd6fed337ad26673c83d7ec185ff8c23733fd9b6e179f587bde7f1658a3"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/references/discovery.md",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/references/discovery.md",
+      "sha256": "be65f173d7781959686577370ec941573e71e5de02f6528b098a9ea013f04119"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/SKILL.md",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/SKILL.md",
+      "sha256": "aa0a9ca6aca621f5ca6bc9d93917fbfd72fc491f70b04df61eb25be4657a2d31"
+    },
+    {
       "family": "skill:local-ci",
       "source_path": "skills/engineering/local-ci/CHANGELOG.md",
       "consumer_path": ".agents/skills/local-ci/CHANGELOG.md",
