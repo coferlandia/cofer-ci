@@ -231,12 +231,30 @@ postgres_probe_ms() {
   if ! compose_timeout "$POSTGRES_READY_TIMEOUT_SECONDS" exec -T "$runner" bash -s -- "$name" <<'READY'
 set -Eeuo pipefail
 name="$1"
-for _ in $(seq 1 60); do
-  if docker exec "$name" pg_isready -U probe -d probe >/dev/null 2>&1; then
-    exit 0
+marker='PostgreSQL init process complete; ready for start up.'
+
+for _ in $(seq 1 80); do
+  if docker logs "$name" 2>&1 | grep -Fq "$marker"; then
+    break
   fi
   sleep 0.25
 done
+
+docker logs "$name" 2>&1 | grep -Fq "$marker"
+
+stable=0
+for _ in $(seq 1 20); do
+  if docker exec "$name" pg_isready -U probe -d probe >/dev/null 2>&1; then
+    stable=$((stable + 1))
+    if (( stable >= 2 )); then
+      exit 0
+    fi
+  else
+    stable=0
+  fi
+  sleep 0.25
+done
+
 exit 1
 READY
   then
