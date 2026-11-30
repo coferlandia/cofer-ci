@@ -8,6 +8,7 @@ HEAVY_DINDS=(docker-ci-01 docker-ci-02 docker-ci-03)
 MAX_RELATIVE_RATIO=1.50
 CONTROL_TIMEOUT_SECONDS=10
 IO_PROBE_TIMEOUT_SECONDS=5
+POSTGRES_READY_TIMEOUT_SECONDS=20
 POSTGRES_PROBE_TIMEOUT_SECONDS=20
 POSTGRES_IMAGE="pgvector/pgvector:pg16"
 POSTGRES_ENABLED=true
@@ -208,32 +209,44 @@ check_postgres_image() {
   done
 }
 
+postgres_probe_cleanup() {
+  local runner="$1" name="$2"
+  compose_timeout "$CONTROL_TIMEOUT_SECONDS" exec -T "$runner" docker rm -f "$name" >/dev/null 2>&1 || true
+}
+
 postgres_probe_ms() {
-  local runner="$1" index="${1##*-}" name
+  local runner="$1" index="${1##*-}" name ms
   name="coferlandia-parity-pg-${index}-$$"
 
-  if compose_timeout "$POSTGRES_PROBE_TIMEOUT_SECONDS" exec -T "$runner" bash -s -- "$POSTGRES_IMAGE" "$name" <<'PROBE'
+  if ! compose_timeout "$CONTROL_TIMEOUT_SECONDS" exec -T "$runner" \
+    docker run -d --rm --name "$name" \
+      -e POSTGRES_DB=probe \
+      -e POSTGRES_USER=probe \
+      -e POSTGRES_PASSWORD=probe \
+      "$POSTGRES_IMAGE" >/dev/null; then
+    postgres_probe_cleanup "$runner" "$name"
+    return 1
+  fi
+
+  if ! compose_timeout "$POSTGRES_READY_TIMEOUT_SECONDS" exec -T "$runner" bash -s -- "$name" <<'READY'
 set -Eeuo pipefail
-image="$1"
-name="$2"
-cleanup() { docker rm -f "$name" >/dev/null 2>&1 || true; }
-trap cleanup EXIT
-
-docker run -d --rm --name "$name" \
-  -e POSTGRES_DB=probe \
-  -e POSTGRES_USER=probe \
-  -e POSTGRES_PASSWORD=probe \
-  "$image" >/dev/null
-
-ready=false
+name="$1"
 for _ in $(seq 1 60); do
   if docker exec "$name" pg_isready -U probe -d probe >/dev/null 2>&1; then
-    ready=true
-    break
+    exit 0
   fi
   sleep 0.25
 done
-[[ "$ready" == true ]]
+exit 1
+READY
+  then
+    postgres_probe_cleanup "$runner" "$name"
+    return 1
+  fi
+
+  if ms="$(compose_timeout "$POSTGRES_PROBE_TIMEOUT_SECONDS" exec -T "$runner" bash -s -- "$name" <<'PROBE'
+set -Eeuo pipefail
+name="$1"
 
 start=$(date +%s%N)
 docker exec "$name" psql -v ON_ERROR_STOP=1 -U probe -d probe -q <<'SQL'
@@ -252,11 +265,13 @@ done
 finish=$(date +%s%N)
 echo $(((finish - start) / 1000000))
 PROBE
-  then
+)"; then
+    postgres_probe_cleanup "$runner" "$name"
+    printf '%s\n' "$ms"
     return 0
   fi
 
-  compose_timeout "$CONTROL_TIMEOUT_SECONDS" exec -T "$runner" docker rm -f "$name" >/dev/null 2>&1 || true
+  postgres_probe_cleanup "$runner" "$name"
   return 1
 }
 
