@@ -169,6 +169,30 @@
     },
     {
       "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/scripts/coferlandia_ci_adapter_cli/cli.py",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/scripts/coferlandia_ci_adapter_cli/cli.py",
+      "sha256": "2a076910bf3ccefe08538d3adc0b0ec0a5411ad2fdb2697d8d26bc277a258d49"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/scripts/coferlandia_ci_adapter_cli/development.py",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/scripts/coferlandia_ci_adapter_cli/development.py",
+      "sha256": "fd383e36aa8f46c2bf02ef886e1f8bd8463daa47f5276a341663720b977d1aba"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/scripts/coferlandia_ci_adapter_cli/profile.py",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/scripts/coferlandia_ci_adapter_cli/profile.py",
+      "sha256": "c9016dfd2742589f7611a7c3acf4fc2d93b526b9294efcc457793f0f3f4a585c"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/scripts/coferlandia_ci_adapter_cli/publication.py",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/scripts/coferlandia_ci_adapter_cli/publication.py",
+      "sha256": "8a0717514a3dd790b64f7d7bab4a4a78d90e56e0b326c628e9805dbd8f3e8f8f"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
       "source_path": "skills/meta/coferlandia-ci-adapter/scripts/coferlandia-ci-adapter-cli.py",
       "consumer_path": ".agents/skills/coferlandia-ci-adapter/scripts/coferlandia-ci-adapter-cli.py",
       "sha256": "d51d8d646b0ad70a7f4347e33bf2b26f3d85298b46aa7e1ac97b5e3d2ea98af7"
@@ -226,6 +250,12 @@
       "source_path": "skills/engineering/local-release/SKILL.md",
       "consumer_path": ".agents/skills/local-release/SKILL.md",
       "sha256": "8041ad2113a5eb0b3ad827164d4c560bc359aeb050db2d596d8e515002703824"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/CHANGELOG.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/CHANGELOG.md",
+      "sha256": "151d8b72b75f5801fb185034df0e6081e1a378d021f22934416efe1ebd996615"
     },
     {
       "family": "skill:software-development",
