@@ -89,6 +89,16 @@ sudo journalctl -u coferlandia-ci-cleanup.service -n 100 --no-pager
 sudo ./scripts/status.sh
 ```
 
+## Paridad de los runners pesados
+
+La salud del watchdog sigue siendo un control de disponibilidad y seguridad, no un benchmark. Para investigar falsos RED de latencia o antes de una campaña sensible a performance, ejecute manualmente:
+
+```bash
+sudo bash scripts/compare-heavy-runners.sh
+```
+
+El comparador sólo corre con los tres heavy runners idle y bajo sus leases, y devuelve evidencia relativa de configuración, cgroups, storage y PostgreSQL. No se ejecuta desde el timer del watchdog para no introducir carga periódica ni competir con jobs reales. Consulte [TROUBLESHOOTING.md](TROUBLESHOOTING.md) para interpretar `OK`, `SLOW` y comparaciones incompletas.
+
 ## Pruebas
 
 ```bash

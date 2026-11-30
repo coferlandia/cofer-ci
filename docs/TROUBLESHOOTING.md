@@ -8,6 +8,24 @@ docker compose ps
 df -h / /srv/coferlandia-ci
 ```
 
+## Un runner está healthy pero degrada tests de latencia
+
+Un listener y su Docker CI pueden estar `healthy` y aun así rendir materialmente peor que los otros slots. Antes de atribuir un RED de latencia estricta a la aplicación, compare los tres heavy runners con todos idle:
+
+```bash
+sudo bash scripts/compare-heavy-runners.sh
+# equivalente:
+make compare-runners
+```
+
+El comando toma los tres leases de runner y cancela la medición si encuentra un `Runner.Worker`, estado desconocido o servicios unhealthy. Compara los límites efectivos de los tres listeners y DinD, registra carga/memoria/swap del host y `cpu.stat`/`memory.events` de los cgroups, mide escritura sincronizada en `/cache/tmp` y ejecuta el mismo `pgvector/pgvector:pg16` usado por los workflows PostgreSQL de SecretarIA sobre una tabla descartable de 100k filas.
+
+El criterio predeterminado es **relativo entre peers**: un runner queda `SLOW` si su mediana supera 1,50× al peer más rápido en storage o PostgreSQL. No es un nuevo presupuesto de latencia de la aplicación y no justifica relajar thresholds funcionales. Se puede ajustar sólo para una investigación explícita con `--max-ratio`.
+
+El probe PostgreSQL usa únicamente una imagen ya cacheada en los tres Docker CI y verifica que resuelva al mismo image ID. Nunca descarga imágenes durante la medición. Si falta la imagen, la comparación falla como incompleta; use `--skip-postgres` sólo cuando se necesite aislar la paridad de host/storage.
+
+Un exit code `2` identifica deriva o lentitud relativa de infraestructura. Un exit code `3` significa que la comparación no pudo ejecutarse de forma segura/completa y no debe interpretarse como evidencia de paridad.
+
 ## Un job termina con exit 137 o aparece `Killed`
 
 `137` normalmente significa que el proceso recibió `SIGKILL`. En estos runners, si una suite muestra todos sus tests aprobados y luego aparece `Killed`, primero descarte un OOM del cgroup antes de investigar el código de la aplicación.
