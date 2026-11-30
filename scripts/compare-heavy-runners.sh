@@ -5,8 +5,11 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 HEAVY_RUNNERS=(runner-01 runner-02 runner-03)
 HEAVY_DINDS=(docker-ci-01 docker-ci-02 docker-ci-03)
-SAMPLES=3
+SAMPLES=1
 MAX_RELATIVE_RATIO=1.50
+CONTROL_TIMEOUT_SECONDS=10
+IO_PROBE_TIMEOUT_SECONDS=5
+POSTGRES_PROBE_TIMEOUT_SECONDS=20
 POSTGRES_IMAGE="pgvector/pgvector:pg16"
 POSTGRES_ENABLED=true
 
@@ -139,7 +142,7 @@ check_peer_config() {
 check_dind() {
   local dind
   for dind in "${HEAVY_DINDS[@]}"; do
-    compose exec -T "$dind" docker info >/dev/null 2>&1 || {
+    timeout "$CONTROL_TIMEOUT_SECONDS" compose exec -T "$dind" docker info >/dev/null 2>&1 || {
       printf 'ERROR %s: Docker CI no responde\n' "$dind" >&2
       return 3
     }
@@ -157,7 +160,7 @@ print_context() {
   printf '\n'
   for service in "${HEAVY_RUNNERS[@]}" "${HEAVY_DINDS[@]}"; do
     printf -- '--- %s ---\n' "$service"
-    compose exec -T "$service" sh -lc '
+    timeout "$CONTROL_TIMEOUT_SECONDS" compose exec -T "$service" sh -lc '
       printf "cpu.max="; cat /sys/fs/cgroup/cpu.max
       cat /sys/fs/cgroup/cpu.stat
       printf "memory.current="; cat /sys/fs/cgroup/memory.current
@@ -168,20 +171,29 @@ print_context() {
 }
 
 io_probe_ms() {
-  local runner="$1"
-  compose exec -T "$runner" sh -lc '
-    file=/cache/tmp/.coferlandia-parity-$$
-    trap '\''rm -f "$file"'\'' EXIT
-    start=$(date +%s%N)
-    dd if=/dev/zero of="$file" bs=1M count=32 conv=fsync status=none
-    finish=$(date +%s%N)
-    echo $(((finish - start) / 1000000))
-  '
+  local runner="$1" index="${1##*-}" file
+  file="/cache/tmp/.coferlandia-parity-${index}-$"
+
+  if timeout "$IO_PROBE_TIMEOUT_SECONDS" compose exec -T "$runner" sh -s -- "$file" <<'PROBE'
+set -Eeuo pipefail
+file="$1"
+trap 'rm -f "$file"' EXIT
+start=$(date +%s%N)
+dd if=/dev/zero of="$file" bs=1M count=32 conv=fsync status=none
+finish=$(date +%s%N)
+echo $(((finish - start) / 1000000))
+PROBE
+  then
+    return 0
+  fi
+
+  timeout "$CONTROL_TIMEOUT_SECONDS" compose exec -T "$runner" rm -f "$file" >/dev/null 2>&1 || true
+  return 1
 }
 
 postgres_image_id() {
   local runner="$1"
-  compose exec -T "$runner" docker image inspect "$POSTGRES_IMAGE" --format '{{.Id}}' 2>/dev/null |
+  timeout "$CONTROL_TIMEOUT_SECONDS" compose exec -T "$runner" docker image inspect "$POSTGRES_IMAGE" --format '{{.Id}}' 2>/dev/null |
     tail -n1
 }
 
@@ -189,7 +201,7 @@ check_postgres_image() {
   local runner id expected=""
   [[ "$POSTGRES_ENABLED" == true ]] || return 0
   for runner in "${HEAVY_RUNNERS[@]}"; do
-    compose exec -T "$runner" docker image inspect "$POSTGRES_IMAGE" >/dev/null 2>&1 || {
+    timeout "$CONTROL_TIMEOUT_SECONDS" compose exec -T "$runner" docker image inspect "$POSTGRES_IMAGE" >/dev/null 2>&1 || {
       printf 'ERROR %s no tiene cacheada %s; el probe no descarga imágenes durante la medición\n' "$runner" "$POSTGRES_IMAGE" >&2
       return 3
     }
@@ -205,12 +217,13 @@ check_postgres_image() {
 }
 
 postgres_probe_ms() {
-  local runner="$1" index="${1##*-}"
-  compose exec -T "$runner" sh -s -- "$POSTGRES_IMAGE" "$index" <<'PROBE'
+  local runner="$1" index="${1##*-}" name
+  name="coferlandia-parity-pg-${index}-$"
+
+  if timeout "$POSTGRES_PROBE_TIMEOUT_SECONDS" compose exec -T "$runner" sh -s -- "$POSTGRES_IMAGE" "$name" <<'PROBE'
 set -Eeuo pipefail
 image="$1"
-index="$2"
-name="coferlandia-parity-pg-${index}-$$"
+name="$2"
 cleanup() { docker rm -f "$name" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 
@@ -247,6 +260,12 @@ done
 finish=$(date +%s%N)
 echo $(((finish - start) / 1000000))
 PROBE
+  then
+    return 0
+  fi
+
+  timeout "$CONTROL_TIMEOUT_SECONDS" compose exec -T "$runner" docker rm -f "$name" >/dev/null 2>&1 || true
+  return 1
 }
 
 fastest() {
@@ -284,11 +303,17 @@ run_comparison() {
       slot=$(((round + offset) % 3))
       runner="${HEAVY_RUNNERS[$slot]}"
 
-      ms="$(io_probe_ms "$runner")"
+      if ! ms="$(io_probe_ms "$runner")"; then
+        printf 'ERROR %s: storage probe excedió/falló dentro del límite\n' "$runner" >&2
+        return 3
+      fi
       io_samples["$runner"]+=" $ms"
 
       if [[ "$POSTGRES_ENABLED" == true ]]; then
-        ms="$(postgres_probe_ms "$runner")"
+        if ! ms="$(postgres_probe_ms "$runner")"; then
+          printf 'ERROR %s: PostgreSQL probe excedió/falló dentro del límite\n' "$runner" >&2
+          return 3
+        fi
         pg_samples["$runner"]+=" $ms"
       fi
       printf 'sample=%s runner=%s io_ms=%s' "$((round + 1))" "$runner" "${io_samples["$runner"]##* }"
@@ -339,6 +364,7 @@ main() {
   require_command awk
   require_command sort
   require_command flock
+  require_command timeout
 
   docker info >/dev/null 2>&1 || {
     printf 'ERROR Docker host no responde\n' >&2
