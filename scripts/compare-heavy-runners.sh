@@ -230,6 +230,7 @@ for _ in $(seq 1 60); do
 done
 [[ "$ready" == true ]]
 
+start=$(date +%s%N)
 docker exec "$name" psql -v ON_ERROR_STOP=1 -U probe -d probe -q <<'SQL'
 CREATE TABLE probe_data AS
 SELECT g AS id, md5(g::text) AS payload
@@ -238,7 +239,6 @@ CREATE INDEX probe_data_id_idx ON probe_data(id);
 ANALYZE probe_data;
 SQL
 
-start=$(date +%s%N)
 for _ in 1 2 3 4 5; do
   docker exec "$name" psql -v ON_ERROR_STOP=1 -U probe -d probe -Atq \
     -c "SELECT count(*), min(payload), max(payload) FROM probe_data WHERE id BETWEEN 10000 AND 90000" \
