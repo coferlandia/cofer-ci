@@ -20,7 +20,9 @@ fi
 # shellcheck source=../scripts/compare-heavy-runners.sh
 source "$TARGET"
 
+printf 'TRACE pull_start=%(%s)T image=%s\n' -1 "$POSTGRES_IMAGE" >&2
 docker pull "$POSTGRES_IMAGE" >/dev/null
+printf 'TRACE pull_done=%(%s)T\n' -1 >&2
 
 PROJECT_DIR=/tmp/cofer-ci-integration-project
 ENV_FILE=/tmp/cofer-ci-integration.env
@@ -33,7 +35,13 @@ compose_timeout() {
     fail "unexpected compose shim invocation: $*"
 
   shift 3
+  printf 'TRACE phase_command timeout=%ss argv=' "$seconds" >&2
+  printf '%q ' "$@" >&2
+  printf '\n' >&2
   timeout "$seconds" "$@"
+  local rc=$?
+  printf 'TRACE phase_rc=%s\n' "$rc" >&2
+  return "$rc"
 }
 
 cleanup_leftovers() {
@@ -53,8 +61,13 @@ assert_no_leftover() {
 run_real_probe() {
   local label="$1" ms
 
-  ms="$(postgres_probe_ms runner-01)" ||
+  printf 'TRACE %s_probe_start=%(%s)T\n' "$label" -1 >&2
+  if ! ms="$(postgres_probe_ms runner-01)"; then
+    printf 'TRACE %s_probe_failed=%(%s)T\n' "$label" -1 >&2
+    docker ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.Image}}' >&2 || true
     fail "$label real PostgreSQL probe failed"
+  fi
+  printf 'TRACE %s_probe_done=%(%s)T ms=%s\n' "$label" -1 "$ms" >&2
 
   [[ "$ms" =~ ^[0-9]+$ ]] ||
     fail "$label probe did not return numeric milliseconds: $ms"
