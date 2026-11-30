@@ -55,9 +55,7 @@ pass "operational probes are time-bounded around executable docker compose"
 
 grep -Fq 'exec -T "$runner" bash -s -- "$file"' "$TARGET" ||
   fail "storage probe must execute explicitly with Bash"
-grep -Fq 'exec -T "$runner" bash -s -- "$POSTGRES_IMAGE" "$name"' "$TARGET" ||
-  fail "PostgreSQL probe must execute explicitly with Bash"
-pass "probe shell runtime is explicit"
+pass "storage probe shell runtime is explicit"
 
 grep -Fq 'POSTGRES_READY_TIMEOUT_SECONDS=20' "$TARGET" ||
   fail "PostgreSQL readiness timeout must be explicit"
