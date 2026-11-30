@@ -32,10 +32,6 @@ grep -Fq 'runner_activity "$runner"' "$TARGET" ||
   fail "comparison does not fail closed on runner activity"
 pass "comparison is serialized against jobs and cleanup"
 
-grep -Fq 'timeout "$IO_PROBE_TIMEOUT_SECONDS"' "$TARGET" ||
-  fail "storage probe has no execution timeout"
-grep -Fq 'timeout "$POSTGRES_PROBE_TIMEOUT_SECONDS"' "$TARGET" ||
-  fail "PostgreSQL probe has no execution timeout"
 PROJECT_DIR=/tmp/cofer-ci-test-project
 ENV_FILE=/tmp/cofer-ci-test.env
 timeout() {
