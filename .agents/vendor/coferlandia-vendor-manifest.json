@@ -12,6 +12,36 @@
       "sha256": "8fc0089be3c42590affbeaa88ebaefad4277e6ffd7525470c132dd0ed725bd72"
     },
     {
+      "family": "delivery",
+      "source_path": "_protocol/delivery/DEVELOPMENT_VALIDATION.md",
+      "consumer_path": "_protocol/delivery/DEVELOPMENT_VALIDATION.md",
+      "sha256": "a9aaca6fd47b56c2cbcbd549340443ae42e312c229ed04d3ded00cf59f220f59"
+    },
+    {
+      "family": "delivery",
+      "source_path": "_protocol/delivery/HOTFIX.md",
+      "consumer_path": "_protocol/delivery/HOTFIX.md",
+      "sha256": "c3010a06229ecf0656f7ce9417f1ce72c4f494f6879e63a361a0942d09132837"
+    },
+    {
+      "family": "delivery",
+      "source_path": "_protocol/delivery/INDEPENDENT_REVIEW.md",
+      "consumer_path": "_protocol/delivery/INDEPENDENT_REVIEW.md",
+      "sha256": "60ece0c699d8bb7c87079148d925d6ab7ee9a896fd02e4a675f6af038e7eaa19"
+    },
+    {
+      "family": "delivery",
+      "source_path": "_protocol/delivery/READY_FOR_CI.md",
+      "consumer_path": "_protocol/delivery/READY_FOR_CI.md",
+      "sha256": "1dc404cd7634b3cd2df3a671220d3fb56ce90edc8668c83ae961f4eb4738296d"
+    },
+    {
+      "family": "delivery",
+      "source_path": "_protocol/delivery/READY_FOR_MERGE.md",
+      "consumer_path": "_protocol/delivery/READY_FOR_MERGE.md",
+      "sha256": "4c01318e352206259bec612dcfa3457e4525742a8230737728fb568aff5c2e59"
+    },
+    {
       "family": "prompts",
       "source_path": "prompts/BOOTSTRAP.md",
       "consumer_path": ".agents/prompts/BOOTSTRAP.md",
