@@ -253,9 +253,39 @@
     },
     {
       "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/assets/AGENTS.template.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/assets/AGENTS.template.md",
+      "sha256": "d68da39ff761e082e8f12db22fb8c00382cb97abfbd776ae65ab86da5b05ddc4"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/assets/DECISIONS.template.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/assets/DECISIONS.template.md",
+      "sha256": "314bc7c05ea9fa5d4bb364da46bffb6beea61748e68e6872fba59f16e7f617fc"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/assets/PROCESSING_RUNS.template.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/assets/PROCESSING_RUNS.template.md",
+      "sha256": "1e8c1db40e34c9b43f6fc81cdcf4630e4db4b2e560373b47b220fc5ab0eb6015"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/assets/README.template.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/assets/README.template.md",
+      "sha256": "aa6c2ce1474d4543deaf0fefd7f05e706f9f24a4093725e3d79892904879fd57"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
       "source_path": "skills/content/project-documentation-archivist/CHANGELOG.md",
       "consumer_path": ".agents/skills/project-documentation-archivist/CHANGELOG.md",
       "sha256": "151d8b72b75f5801fb185034df0e6081e1a378d021f22934416efe1ebd996615"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/SKILL.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/SKILL.md",
+      "sha256": "baa99568502e6774b7b442e8a69f66bb1c25bdc45456930cd758d9773ab6fdd2"
     },
     {
       "family": "skill:software-development",
