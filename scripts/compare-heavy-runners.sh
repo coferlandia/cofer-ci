@@ -74,6 +74,12 @@ load_runtime() {
   load_env
 }
 
+compose_timeout() {
+  local seconds="$1"
+  shift
+  timeout "$seconds" docker compose --project-directory "$PROJECT_DIR" --env-file "$ENV_FILE" "$@"
+}
+
 all_heavy_runners_idle() {
   local runner state
   for runner in "${HEAVY_RUNNERS[@]}"; do
@@ -128,7 +134,7 @@ check_peer_config() {
 check_dind() {
   local dind
   for dind in "${HEAVY_DINDS[@]}"; do
-    timeout "$CONTROL_TIMEOUT_SECONDS" compose exec -T "$dind" docker info >/dev/null 2>&1 || {
+    compose_timeout "$CONTROL_TIMEOUT_SECONDS" exec -T "$dind" docker info >/dev/null 2>&1 || {
       printf 'ERROR %s: Docker CI no responde\n' "$dind" >&2
       return 3
     }
@@ -146,7 +152,7 @@ print_context() {
   printf '\n'
   for service in "${HEAVY_RUNNERS[@]}" "${HEAVY_DINDS[@]}"; do
     printf -- '--- %s ---\n' "$service"
-    timeout "$CONTROL_TIMEOUT_SECONDS" compose exec -T "$service" sh -lc '
+    compose_timeout "$CONTROL_TIMEOUT_SECONDS" exec -T "$service" sh -lc '
       printf "cpu.max="; cat /sys/fs/cgroup/cpu.max
       cat /sys/fs/cgroup/cpu.stat
       printf "memory.current="; cat /sys/fs/cgroup/memory.current
@@ -160,7 +166,7 @@ io_probe_ms() {
   local runner="$1" index="${1##*-}" file
   file="/cache/tmp/.coferlandia-parity-${index}-$"
 
-  if timeout "$IO_PROBE_TIMEOUT_SECONDS" compose exec -T "$runner" sh -s -- "$file" <<'PROBE'
+  if compose_timeout "$IO_PROBE_TIMEOUT_SECONDS" exec -T "$runner" sh -s -- "$file" <<'PROBE'
 set -Eeuo pipefail
 file="$1"
 trap 'rm -f "$file"' EXIT
@@ -173,13 +179,13 @@ PROBE
     return 0
   fi
 
-  timeout "$CONTROL_TIMEOUT_SECONDS" compose exec -T "$runner" rm -f "$file" >/dev/null 2>&1 || true
+  compose_timeout "$CONTROL_TIMEOUT_SECONDS" exec -T "$runner" rm -f "$file" >/dev/null 2>&1 || true
   return 1
 }
 
 postgres_image_id() {
   local runner="$1"
-  timeout "$CONTROL_TIMEOUT_SECONDS" compose exec -T "$runner" docker image inspect "$POSTGRES_IMAGE" --format '{{.Id}}' 2>/dev/null |
+  compose_timeout "$CONTROL_TIMEOUT_SECONDS" exec -T "$runner" docker image inspect "$POSTGRES_IMAGE" --format '{{.Id}}' 2>/dev/null |
     tail -n1
 }
 
@@ -187,7 +193,7 @@ check_postgres_image() {
   local runner id expected=""
   [[ "$POSTGRES_ENABLED" == true ]] || return 0
   for runner in "${HEAVY_RUNNERS[@]}"; do
-    timeout "$CONTROL_TIMEOUT_SECONDS" compose exec -T "$runner" docker image inspect "$POSTGRES_IMAGE" >/dev/null 2>&1 || {
+    compose_timeout "$CONTROL_TIMEOUT_SECONDS" exec -T "$runner" docker image inspect "$POSTGRES_IMAGE" >/dev/null 2>&1 || {
       printf 'ERROR %s no tiene cacheada %s; el probe no descarga imágenes durante la medición\n' "$runner" "$POSTGRES_IMAGE" >&2
       return 3
     }
@@ -206,7 +212,7 @@ postgres_probe_ms() {
   local runner="$1" index="${1##*-}" name
   name="coferlandia-parity-pg-${index}-$"
 
-  if timeout "$POSTGRES_PROBE_TIMEOUT_SECONDS" compose exec -T "$runner" sh -s -- "$POSTGRES_IMAGE" "$name" <<'PROBE'
+  if compose_timeout "$POSTGRES_PROBE_TIMEOUT_SECONDS" exec -T "$runner" sh -s -- "$POSTGRES_IMAGE" "$name" <<'PROBE'
 set -Eeuo pipefail
 image="$1"
 name="$2"
@@ -250,7 +256,7 @@ PROBE
     return 0
   fi
 
-  timeout "$CONTROL_TIMEOUT_SECONDS" compose exec -T "$runner" docker rm -f "$name" >/dev/null 2>&1 || true
+  compose_timeout "$CONTROL_TIMEOUT_SECONDS" exec -T "$runner" docker rm -f "$name" >/dev/null 2>&1 || true
   return 1
 }
 
