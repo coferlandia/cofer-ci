@@ -313,6 +313,36 @@
     },
     {
       "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/references/github-migration.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/references/github-migration.md",
+      "sha256": "4b4e1b24837fffec96190166684a5b34e11f209d9ddacd078d81bd1dc5476038"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/references/open-questions.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/references/open-questions.md",
+      "sha256": "32d5da472f5444269c82c3ce6f1c1276df1f02f40bd82e8b58a89e4dcee999bc"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/references/the-architect-boundary.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/references/the-architect-boundary.md",
+      "sha256": "5078187ef56bfa23ee0b98215e591acd62d6f00c8aaef1ae29fd6f37072360c9"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/references/validation.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/references/validation.md",
+      "sha256": "e07526eebb34802be0333c21293173b450625b5dd08ae2ac9e6e85ee3f860e29"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/references/workflow.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/references/workflow.md",
+      "sha256": "8abff69199ab10c8cfda069651ca7f830df05d679971e0a2c60e6acf4f975b0f"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
       "source_path": "skills/content/project-documentation-archivist/SKILL.md",
       "consumer_path": ".agents/skills/project-documentation-archivist/SKILL.md",
       "sha256": "baa99568502e6774b7b442e8a69f66bb1c25bdc45456930cd758d9773ab6fdd2"
