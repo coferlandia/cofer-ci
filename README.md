@@ -95,6 +95,18 @@ Cuando tres jobs pesados están en cola, GitHub puede asignarlos a `coferlandia-
 - [Resolución de problemas](docs/TROUBLESHOOTING.md)
 - [Desinstalación completa](docs/UNINSTALLATION.md)
 
+## Desarrollo asistido por agentes
+
+El repositorio incluye un subconjunto runtime vendorizado y verificable de Coferlandia Skills para desarrollo, revisión, Qualification, release y documentación. La fuente está fijada a Coferlandia Skills **2.26.1**, revisión `810d640134041625400ac174f04d2f14304dee2e`.
+
+- [AGENTS.md](AGENTS.md): entrada operativa para agentes.
+- [DECISIONS.md](DECISIONS.md): decisiones técnicas durables.
+- [RUNBOOK.md](RUNBOOK.md): procedimientos operativos consolidados.
+- [Skills instalados](.agents/skills/INDEX.md): catálogo local.
+- [Prompt bootstrap](.agents/prompts/BOOTSTRAP.md): controladores Chat vendorizados.
+
+La integridad del vendoring y el catálogo Archivist forman parte de `scripts/validate-package.sh`.
+
 ## Alcance de confianza
 
 Un workflow puede ejecutar código arbitrario. El aislamiento evita que los jobs controlen el Docker productivo, pero los tres Docker-in-Docker siguen compartiendo el kernel de la VM. Utilice este servidor únicamente con repositorios y workflows confiables.

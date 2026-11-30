@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "prompts": [
+    {
+      "id": "chat-coder",
+      "path": "prompts/chat-coder.md",
+      "stage": "development",
+      "aliases": ["chat coder", "chat-coder", "chat dev", "chat-dev"]
+    },
+    {
+      "id": "chat-reviewer",
+      "path": "prompts/chat-reviewer.md",
+      "stage": "review",
+      "aliases": ["chat reviewer", "chat-reviewer"]
+    },
+    {
+      "id": "ci",
+      "path": "prompts/ci.md",
+      "stage": "qualification",
+      "aliases": ["ci", "gh ci", "github ci"]
+    },
+    {
+      "id": "merge",
+      "path": "prompts/merge.md",
+      "stage": "integration",
+      "aliases": ["merge"]
+    },
+    {
+      "id": "chat-release",
+      "path": "prompts/chat-release.md",
+      "stage": "release",
+      "aliases": ["chat release", "chat-release"]
+    },
+    {
+      "id": "hotfix",
+      "path": "prompts/hotfix.md",
+      "stage": "hotfix",
+      "aliases": ["hotfix"]
+    }
+  ],
+  "external_aliases": [
+    {"alias": "local ci", "kind": "skill", "target": "local-ci"},
+    {"alias": "local release", "kind": "skill", "target": "local-release"}
+  ],
+  "composition": {
+    "separator": "+",
+    "order": "left-to-right",
+    "implicit_stages": false,
+    "automatic_fallback": false,
+    "standalone_defaults": {
+      "chat coder": ["chat coder", "gh ci", "merge"],
+      "chat-coder": ["chat-coder", "gh ci", "merge"]
+    }
+  }
+}

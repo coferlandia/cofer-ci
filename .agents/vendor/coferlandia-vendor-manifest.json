@@ -1,0 +1,490 @@
+{
+  "schema_version": 1,
+  "scope": "consumer-runtime-subset",
+  "source_repository": "coferlandia/coferlandia-skills",
+  "source_release_version": "2.26.1",
+  "source_revision": "810d640134041625400ac174f04d2f14304dee2e",
+  "entries": [
+    {
+      "family": "delivery",
+      "source_path": "_protocol/delivery/ci-profile.schema.json",
+      "consumer_path": "_protocol/delivery/ci-profile.schema.json",
+      "sha256": "9e4adebf99430cf44f29a8d16b7c0d7f26a22a784162b4bb75f582b4bd99386c"
+    },
+    {
+      "family": "delivery",
+      "source_path": "_protocol/delivery/DELIVERY_PROTOCOL.md",
+      "consumer_path": "_protocol/delivery/DELIVERY_PROTOCOL.md",
+      "sha256": "8fc0089be3c42590affbeaa88ebaefad4277e6ffd7525470c132dd0ed725bd72"
+    },
+    {
+      "family": "delivery",
+      "source_path": "_protocol/delivery/DEVELOPMENT_VALIDATION.md",
+      "consumer_path": "_protocol/delivery/DEVELOPMENT_VALIDATION.md",
+      "sha256": "a9aaca6fd47b56c2cbcbd549340443ae42e312c229ed04d3ded00cf59f220f59"
+    },
+    {
+      "family": "delivery",
+      "source_path": "_protocol/delivery/development-validation.schema.json",
+      "consumer_path": "_protocol/delivery/development-validation.schema.json",
+      "sha256": "00faf4d08e172b3bcfe0ff717348ee83b214f1cef88f2acf622b984d24c76ba9"
+    },
+    {
+      "family": "delivery",
+      "source_path": "_protocol/delivery/HOTFIX.md",
+      "consumer_path": "_protocol/delivery/HOTFIX.md",
+      "sha256": "c3010a06229ecf0656f7ce9417f1ce72c4f494f6879e63a361a0942d09132837"
+    },
+    {
+      "family": "delivery",
+      "source_path": "_protocol/delivery/INDEPENDENT_REVIEW.md",
+      "consumer_path": "_protocol/delivery/INDEPENDENT_REVIEW.md",
+      "sha256": "60ece0c699d8bb7c87079148d925d6ab7ee9a896fd02e4a675f6af038e7eaa19"
+    },
+    {
+      "family": "delivery",
+      "source_path": "_protocol/delivery/READY_FOR_CI.md",
+      "consumer_path": "_protocol/delivery/READY_FOR_CI.md",
+      "sha256": "1dc404cd7634b3cd2df3a671220d3fb56ce90edc8668c83ae961f4eb4738296d"
+    },
+    {
+      "family": "delivery",
+      "source_path": "_protocol/delivery/READY_FOR_MERGE.md",
+      "consumer_path": "_protocol/delivery/READY_FOR_MERGE.md",
+      "sha256": "4c01318e352206259bec612dcfa3457e4525742a8230737728fb568aff5c2e59"
+    },
+    {
+      "family": "delivery",
+      "source_path": "_protocol/delivery/READY_FOR_RELEASE.md",
+      "consumer_path": "_protocol/delivery/READY_FOR_RELEASE.md",
+      "sha256": "8bf0c884265ea78689c419a8ea804011ac3483820a7c5f7ec5608e84a67de99e"
+    },
+    {
+      "family": "delivery",
+      "source_path": "_protocol/delivery/REQUALIFICATION.md",
+      "consumer_path": "_protocol/delivery/REQUALIFICATION.md",
+      "sha256": "cc46604bc6180a3b88acee838dda95429956bbb227bd4a5d2f834625a5424bdc"
+    },
+    {
+      "family": "prompts",
+      "source_path": "prompts/BOOTSTRAP.md",
+      "consumer_path": ".agents/prompts/BOOTSTRAP.md",
+      "sha256": "9ffc88211bb32d974092430eb2e0086bf76b991169a9affbff650dafc1ac06a2"
+    },
+    {
+      "family": "prompts",
+      "source_path": "prompts/chat-coder.md",
+      "consumer_path": ".agents/prompts/chat-coder.md",
+      "sha256": "1c9c34655d0eac53418c2651f23714120d7b3f08bc93d045edeac71f2abf842d"
+    },
+    {
+      "family": "prompts",
+      "source_path": "prompts/chat-release.md",
+      "consumer_path": ".agents/prompts/chat-release.md",
+      "sha256": "f32b6044cd36ac26b9719a1d0d368d8532f5f185c725f669b52b5dae7f98dc96"
+    },
+    {
+      "family": "prompts",
+      "source_path": "prompts/chat-reviewer.md",
+      "consumer_path": ".agents/prompts/chat-reviewer.md",
+      "sha256": "e4bffc051e278af2ded7b192284cac345cbc8efdc49e7c8cbf7d4ed25af17dad"
+    },
+    {
+      "family": "prompts",
+      "source_path": "prompts/ci.md",
+      "consumer_path": ".agents/prompts/ci.md",
+      "sha256": "de9221e7936c15595247717cd98a08bfa19985afe8a2a6640f01d1f6253df525"
+    },
+    {
+      "family": "prompts",
+      "source_path": "prompts/hotfix.md",
+      "consumer_path": ".agents/prompts/hotfix.md",
+      "sha256": "9455e21e73022fc7dc7fa650015700553fd8c37d51e6368ebc26f87c68e00e57"
+    },
+    {
+      "family": "prompts",
+      "source_path": "prompts/INDEX.md",
+      "consumer_path": ".agents/prompts/INDEX.md",
+      "sha256": "26ef0165412426246bcaa802c4cfe6ec03554497ba70ba90114dbaf3d6354f17"
+    },
+    {
+      "family": "prompts",
+      "source_path": "prompts/merge.md",
+      "consumer_path": ".agents/prompts/merge.md",
+      "sha256": "fb601e3263ffefc3983f7fbbcc6c7d26bf8805e246d14402eb1f1413c6e9dcd1"
+    },
+    {
+      "family": "prompts",
+      "source_path": "prompts/registry.json",
+      "consumer_path": ".agents/prompts/registry.json",
+      "sha256": "1816c7ae440d8e8f828a11eaec0a4acc7941840f5d6e0639aa9a3f5bafc16a69"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/CHANGELOG.md",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/CHANGELOG.md",
+      "sha256": "fc4e219cf0d5b71c54b09254cc89d81c8de175eb202ad2955dc31a6571887842"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/references/authority-and-staleness.md",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/references/authority-and-staleness.md",
+      "sha256": "95823dd8c36fc3e10bef1773276b7c39987467e20f13ad9e90800923cfa386bb"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/references/development-validation-contract.md",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/references/development-validation-contract.md",
+      "sha256": "d0fe7bd6fed337ad26673c83d7ec185ff8c23733fd9b6e179f587bde7f1658a3"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/references/discovery.md",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/references/discovery.md",
+      "sha256": "be65f173d7781959686577370ec941573e71e5de02f6528b098a9ea013f04119"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/references/profile-contract.md",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/references/profile-contract.md",
+      "sha256": "62762ab2a43785db099de7b487d964da0d880fd08cf83576eff50c7654c21b12"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/references/publication-contract.md",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/references/publication-contract.md",
+      "sha256": "bb3599030025a1a3a5d5d410040b95cb50025cc3374ef2afb7c60543c3ab3eee"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/references/testing.md",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/references/testing.md",
+      "sha256": "0b5c63aa2170ff5961f1e14146f35a9646c62aeed0c444b924db2cf1cfb2ea71"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/scripts/coferlandia_ci_adapter_cli/__init__.py",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/scripts/coferlandia_ci_adapter_cli/__init__.py",
+      "sha256": "179996d3ba52c86aea0cd636121afe5290f3a41b4df85b185344066567fa3c91"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/scripts/coferlandia_ci_adapter_cli/cli.py",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/scripts/coferlandia_ci_adapter_cli/cli.py",
+      "sha256": "2a076910bf3ccefe08538d3adc0b0ec0a5411ad2fdb2697d8d26bc277a258d49"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/scripts/coferlandia_ci_adapter_cli/development.py",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/scripts/coferlandia_ci_adapter_cli/development.py",
+      "sha256": "fd383e36aa8f46c2bf02ef886e1f8bd8463daa47f5276a341663720b977d1aba"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/scripts/coferlandia_ci_adapter_cli/profile.py",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/scripts/coferlandia_ci_adapter_cli/profile.py",
+      "sha256": "c9016dfd2742589f7611a7c3acf4fc2d93b526b9294efcc457793f0f3f4a585c"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/scripts/coferlandia_ci_adapter_cli/publication.py",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/scripts/coferlandia_ci_adapter_cli/publication.py",
+      "sha256": "8a0717514a3dd790b64f7d7bab4a4a78d90e56e0b326c628e9805dbd8f3e8f8f"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/scripts/coferlandia-ci-adapter-cli.py",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/scripts/coferlandia-ci-adapter-cli.py",
+      "sha256": "d51d8d646b0ad70a7f4347e33bf2b26f3d85298b46aa7e1ac97b5e3d2ea98af7"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/SKILL.md",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/SKILL.md",
+      "sha256": "aa0a9ca6aca621f5ca6bc9d93917fbfd72fc491f70b04df61eb25be4657a2d31"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/CHANGELOG.md",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/CHANGELOG.md",
+      "sha256": "0d3b8422a8e180128689613ea1ff97c90934cfdfb04806d9067c1c4155e7224b"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/references/consistency-state-machine.md",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/references/consistency-state-machine.md",
+      "sha256": "e35cadf381ca833586365add3336e63ce5e93dc83b3e28074993ebae66f4c479"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/references/policy-contract.md",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/references/policy-contract.md",
+      "sha256": "8eb82fcdfc9dade45404b5ba70cded516d7d13940077000ff43b1163d22253b6"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/references/release-model.md",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/references/release-model.md",
+      "sha256": "7b7f62b4c7c8ecefa41bd491c9432debe628208463d20916039d245aa490cd89"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/scripts/coferlandia-release.py",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/scripts/coferlandia-release.py",
+      "sha256": "081ec5511b85547e608867d5442320332ee9594caee8f7738f806482821fcf9b"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/scripts/release_publisher/__init__.py",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/scripts/release_publisher/__init__.py",
+      "sha256": "982bb5ee8652ad9270a85af3ddaf8e9e62de8ebaf882715b9d368609ab2844e1"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/scripts/release_publisher/cli.py",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/scripts/release_publisher/cli.py",
+      "sha256": "32095b0a6a94e9405754b0583d5359f99c6171efb2f791a590199fd4011bd8df"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/scripts/release_publisher/git_service.py",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/scripts/release_publisher/git_service.py",
+      "sha256": "879f1c562780a9faba6c175f9a640094d9b3fc8d5f2b5585ed0704745087d4f8"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/scripts/release_publisher/github_service.py",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/scripts/release_publisher/github_service.py",
+      "sha256": "3e5980763a7d02b418ccf8da48287f924d71e14557e869fb1e53b75c3d3a34f2"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/scripts/release_publisher/model.py",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/scripts/release_publisher/model.py",
+      "sha256": "f00af1f33b024eb75daad78e1e536c2832154548c485f6d7e2cb1d42763f859e"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/scripts/release_publisher/operations.py",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/scripts/release_publisher/operations.py",
+      "sha256": "835ea2aea87460a3d18d54b69e0fd93ed74260c0718ec0712de8ac297f40b316"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/scripts/release_publisher/policy.py",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/scripts/release_publisher/policy.py",
+      "sha256": "789b1f4917cd0958116968496db1d6ee9476050d374f9d99f3a37ce77f789d8c"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/scripts/release_publisher/semver.py",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/scripts/release_publisher/semver.py",
+      "sha256": "f87af5a9dff11e9fc3da30bffff4737ea3ef121c570f2948bed5abaea7c0343b"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/SKILL.md",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/SKILL.md",
+      "sha256": "9cd47e282104a21be4f6367e35a3044665befb5d92d7a900802d4575dd57feb7"
+    },
+    {
+      "family": "skill:local-ci",
+      "source_path": "skills/engineering/local-ci/CHANGELOG.md",
+      "consumer_path": ".agents/skills/local-ci/CHANGELOG.md",
+      "sha256": "a6380f21a1edf00911fe09def3437e56e5e6fe8d9db05529b530081a56dcbeb1"
+    },
+    {
+      "family": "skill:local-ci",
+      "source_path": "skills/engineering/local-ci/references/failure-and-correction.md",
+      "consumer_path": ".agents/skills/local-ci/references/failure-and-correction.md",
+      "sha256": "96ac3419d1afd6b02026fbd94e555f26d81e540f814d1fbc04f5a3563f267796"
+    },
+    {
+      "family": "skill:local-ci",
+      "source_path": "skills/engineering/local-ci/references/qualification-contract.md",
+      "consumer_path": ".agents/skills/local-ci/references/qualification-contract.md",
+      "sha256": "2362c4c64ad790b7fa6ccfedaa9a0a27bdb38d7910437714f323dabd36f3020b"
+    },
+    {
+      "family": "skill:local-ci",
+      "source_path": "skills/engineering/local-ci/references/repository-profile.md",
+      "consumer_path": ".agents/skills/local-ci/references/repository-profile.md",
+      "sha256": "3b2db31917e9249df710f8dcce54c2eeed1144a21ddde5dbe1b099ef4255e2e7"
+    },
+    {
+      "family": "skill:local-ci",
+      "source_path": "skills/engineering/local-ci/references/requalification.md",
+      "consumer_path": ".agents/skills/local-ci/references/requalification.md",
+      "sha256": "d69c177800b6648d72ec5805c60c8bf1a27f2e1c14087485b93ce161e347c4d2"
+    },
+    {
+      "family": "skill:local-ci",
+      "source_path": "skills/engineering/local-ci/SKILL.md",
+      "consumer_path": ".agents/skills/local-ci/SKILL.md",
+      "sha256": "b4d203d56c456c963bac42f23dddc14611ab6248350c9f9daa4e7449506b43ba"
+    },
+    {
+      "family": "skill:local-release",
+      "source_path": "skills/engineering/local-release/CHANGELOG.md",
+      "consumer_path": ".agents/skills/local-release/CHANGELOG.md",
+      "sha256": "23360335102f3fa4eb29fc1568859c5f715babc911268a1a8fc0c57832b1b585"
+    },
+    {
+      "family": "skill:local-release",
+      "source_path": "skills/engineering/local-release/SKILL.md",
+      "consumer_path": ".agents/skills/local-release/SKILL.md",
+      "sha256": "8041ad2113a5eb0b3ad827164d4c560bc359aeb050db2d596d8e515002703824"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/assets/AGENTS.template.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/assets/AGENTS.template.md",
+      "sha256": "d68da39ff761e082e8f12db22fb8c00382cb97abfbd776ae65ab86da5b05ddc4"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/assets/DECISIONS.template.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/assets/DECISIONS.template.md",
+      "sha256": "314bc7c05ea9fa5d4bb364da46bffb6beea61748e68e6872fba59f16e7f617fc"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/assets/PROCESSING_RUNS.template.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/assets/PROCESSING_RUNS.template.md",
+      "sha256": "1e8c1db40e34c9b43f6fc81cdcf4630e4db4b2e560373b47b220fc5ab0eb6015"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/assets/README.template.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/assets/README.template.md",
+      "sha256": "aa6c2ce1474d4543deaf0fefd7f05e706f9f24a4093725e3d79892904879fd57"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/assets/RUNBOOK.template.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/assets/RUNBOOK.template.md",
+      "sha256": "f21993a750599f741ec88fc9ba49d609c69532d90425f95aefc9640500ae1951"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/assets/SOURCE_INDEX.template.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/assets/SOURCE_INDEX.template.md",
+      "sha256": "9b5a9eda0bc7506fa08feae21029cc446469b531bdf56d472619025b6346bbe7"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/CHANGELOG.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/CHANGELOG.md",
+      "sha256": "151d8b72b75f5801fb185034df0e6081e1a378d021f22934416efe1ebd996615"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/references/catalog-files.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/references/catalog-files.md",
+      "sha256": "6612e31129bfecd6892ef1a0a4684e6c090034163e81f105ab2f9b5881088cb7"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/references/frontmatter.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/references/frontmatter.md",
+      "sha256": "1796c9d00c78f5e8a95ee19c4307c4b2f07a58fcb2086481fe3cc1ff6201436c"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/references/git-behavior.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/references/git-behavior.md",
+      "sha256": "908fb951dca0b4729b3c275c1ee3c28ada7039334536fef753eb29923286c6a9"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/references/github-migration.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/references/github-migration.md",
+      "sha256": "4b4e1b24837fffec96190166684a5b34e11f209d9ddacd078d81bd1dc5476038"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/references/open-questions.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/references/open-questions.md",
+      "sha256": "32d5da472f5444269c82c3ce6f1c1276df1f02f40bd82e8b58a89e4dcee999bc"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/references/the-architect-boundary.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/references/the-architect-boundary.md",
+      "sha256": "5078187ef56bfa23ee0b98215e591acd62d6f00c8aaef1ae29fd6f37072360c9"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/references/validation.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/references/validation.md",
+      "sha256": "e07526eebb34802be0333c21293173b450625b5dd08ae2ac9e6e85ee3f860e29"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/references/workflow.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/references/workflow.md",
+      "sha256": "8abff69199ab10c8cfda069651ca7f830df05d679971e0a2c60e6acf4f975b0f"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/scripts/github_migration.py",
+      "consumer_path": ".agents/skills/project-documentation-archivist/scripts/github_migration.py",
+      "sha256": "7c3b906ca997ddf4cd9dcf5453a0984d09224dedeae78b3660fd537f76b8a1ed"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/scripts/validate_catalog.py",
+      "consumer_path": ".agents/skills/project-documentation-archivist/scripts/validate_catalog.py",
+      "sha256": "eb0039f0af90e62fb7481eed7e64bd505e3c5351e70906456a3ceb6ccf8411aa"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/SKILL.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/SKILL.md",
+      "sha256": "baa99568502e6774b7b442e8a69f66bb1c25bdc45456930cd758d9773ab6fdd2"
+    },
+    {
+      "family": "skill:software-development",
+      "source_path": "skills/engineering/software-development/CHANGELOG.md",
+      "consumer_path": ".agents/skills/software-development/CHANGELOG.md",
+      "sha256": "7adfe58b484b3fef014bae18a3600735f3b7573bdf6cb9eae3b52fae4dc70dff"
+    },
+    {
+      "family": "skill:software-development",
+      "source_path": "skills/engineering/software-development/references/architecture-gate.md",
+      "consumer_path": ".agents/skills/software-development/references/architecture-gate.md",
+      "sha256": "576fc39b861775c8df955b98509ae7f4bfec931e2f7f238d19d461ddcfdfdd19"
+    },
+    {
+      "family": "skill:software-development",
+      "source_path": "skills/engineering/software-development/references/external-specialists.md",
+      "consumer_path": ".agents/skills/software-development/references/external-specialists.md",
+      "sha256": "03d7ba62856624cb07f06b84212785211a69c3c81b96716c22c0aea74cec06bd"
+    },
+    {
+      "family": "skill:software-development",
+      "source_path": "skills/engineering/software-development/references/product-knowledge-impact.md",
+      "consumer_path": ".agents/skills/software-development/references/product-knowledge-impact.md",
+      "sha256": "cbb19d91797fe4f79f263b8637d2ccec5b1015dd4e762253f288cff7890af9cc"
+    },
+    {
+      "family": "skill:software-development",
+      "source_path": "skills/engineering/software-development/SKILL.md",
+      "consumer_path": ".agents/skills/software-development/SKILL.md",
+      "sha256": "36bd2df94016c928d7f8af2c9a6fed6cefa25331baf05eb236d40fed138ecb2f"
+    },
+    {
+      "family": "skill:using-project-skills",
+      "source_path": "skills/meta/using-project-skills/CHANGELOG.md",
+      "consumer_path": ".agents/skills/using-project-skills/CHANGELOG.md",
+      "sha256": "a51c79db68392eca3701b765d4668222351fd064ef8774a1e42d2b5244a71c1d"
+    },
+    {
+      "family": "skill:using-project-skills",
+      "source_path": "skills/meta/using-project-skills/SKILL.md",
+      "consumer_path": ".agents/skills/using-project-skills/SKILL.md",
+      "sha256": "101dd4674a93cf1ac012735b757a3925da4e63a9256a3c8caee511d8c52f6e53"
+    }
+  ],
+  "manifest_fingerprint": "50a9aa947bb6b01fab4cd9a9c25657c66379f704e3dc05ca4c17a72e0d06bcc0"
+}

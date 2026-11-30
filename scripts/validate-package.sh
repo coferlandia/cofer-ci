@@ -107,6 +107,27 @@ for test_script in tests/*.sh; do
   fi
 done
 
+if ! command -v python3 >/dev/null 2>&1; then
+  fail "Python 3 es requerido para validar Coferlandia Skills y Archivist"
+else
+  if python3 .agents/vendor/vendor_manifest.py check \
+      --root . \
+      --manifest .agents/vendor/coferlandia-vendor-manifest.json \
+      --provenance .agents/vendor/coferlandia-vendor-provenance.json; then
+    ok "Integridad Coferlandia Skills"
+  else
+    fail "Integridad Coferlandia Skills"
+  fi
+
+  if python3 .agents/skills/project-documentation-archivist/scripts/validate_catalog.py \
+      --project-root . \
+      --require-github-native; then
+    ok "Catálogo Archivist"
+  else
+    fail "Catálogo Archivist"
+  fi
+fi
+
 if (( failures > 0 )); then
   printf '\nValidación fallida: %s problema(s).\n' "$failures" >&2
   exit 1
