@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Endurecidos los probes del comparador de heavy runners: se ejecutan explícitamente con Bash, usan identificadores temporales válidos y la suite ahora ejecuta realmente los cuerpos de storage/PostgreSQL con un harness simulado para detectar fallas antes del despliegue.
+
 - Corregidos los probe bodies del comparador de heavy runners para usar opciones POSIX compatibles bajo `sh -s`; los probes de storage y PostgreSQL ya no fallan por `pipefail` antes de medir.
 
 - Corregido el comparador de heavy runners para aplicar los timeouts sobre el ejecutable real `docker compose` en lugar de intentar ejecutar la función Bash `compose`; los probes de DinD, cgroups, storage e imagen/PostgreSQL vuelven a ser ejecutables bajo los leases.
