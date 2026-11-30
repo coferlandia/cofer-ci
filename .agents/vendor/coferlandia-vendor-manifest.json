@@ -277,9 +277,39 @@
     },
     {
       "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/assets/RUNBOOK.template.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/assets/RUNBOOK.template.md",
+      "sha256": "f21993a750599f741ec88fc9ba49d609c69532d90425f95aefc9640500ae1951"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/assets/SOURCE_INDEX.template.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/assets/SOURCE_INDEX.template.md",
+      "sha256": "9b5a9eda0bc7506fa08feae21029cc446469b531bdf56d472619025b6346bbe7"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
       "source_path": "skills/content/project-documentation-archivist/CHANGELOG.md",
       "consumer_path": ".agents/skills/project-documentation-archivist/CHANGELOG.md",
       "sha256": "151d8b72b75f5801fb185034df0e6081e1a378d021f22934416efe1ebd996615"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/references/catalog-files.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/references/catalog-files.md",
+      "sha256": "6612e31129bfecd6892ef1a0a4684e6c090034163e81f105ab2f9b5881088cb7"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/references/frontmatter.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/references/frontmatter.md",
+      "sha256": "1796c9d00c78f5e8a95ee19c4307c4b2f07a58fcb2086481fe3cc1ff6201436c"
+    },
+    {
+      "family": "skill:project-documentation-archivist",
+      "source_path": "skills/content/project-documentation-archivist/references/git-behavior.md",
+      "consumer_path": ".agents/skills/project-documentation-archivist/references/git-behavior.md",
+      "sha256": "908fb951dca0b4729b3c275c1ee3c28ada7039334536fef753eb29923286c6a9"
     },
     {
       "family": "skill:project-documentation-archivist",
