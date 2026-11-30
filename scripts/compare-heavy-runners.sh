@@ -216,7 +216,7 @@ postgres_probe_cleanup() {
 
 postgres_probe_ms() {
   local runner="$1" index="${1##*-}" name ms
-  name="coferlandia-parity-pg-${index}-$"
+  name="coferlandia-parity-pg-${index}-$$"
 
   if ! compose_timeout "$CONTROL_TIMEOUT_SECONDS" exec -T "$runner" \
     docker run -d --rm --name "$name" \
