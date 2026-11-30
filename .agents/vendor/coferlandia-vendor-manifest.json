@@ -247,6 +247,36 @@
     },
     {
       "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/scripts/release_publisher/git_service.py",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/scripts/release_publisher/git_service.py",
+      "sha256": "879f1c562780a9faba6c175f9a640094d9b3fc8d5f2b5585ed0704745087d4f8"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/scripts/release_publisher/github_service.py",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/scripts/release_publisher/github_service.py",
+      "sha256": "3e5980763a7d02b418ccf8da48287f924d71e14557e869fb1e53b75c3d3a34f2"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/scripts/release_publisher/model.py",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/scripts/release_publisher/model.py",
+      "sha256": "f00af1f33b024eb75daad78e1e536c2832154548c485f6d7e2cb1d42763f859e"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/scripts/release_publisher/operations.py",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/scripts/release_publisher/operations.py",
+      "sha256": "835ea2aea87460a3d18d54b69e0fd93ed74260c0718ec0712de8ac297f40b316"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
+      "source_path": "skills/ops/coferlandia-release-publisher/scripts/release_publisher/policy.py",
+      "consumer_path": ".agents/skills/coferlandia-release-publisher/scripts/release_publisher/policy.py",
+      "sha256": "789b1f4917cd0958116968496db1d6ee9476050d374f9d99f3a37ce77f789d8c"
+    },
+    {
+      "family": "skill:coferlandia-release-publisher",
       "source_path": "skills/ops/coferlandia-release-publisher/SKILL.md",
       "consumer_path": ".agents/skills/coferlandia-release-publisher/SKILL.md",
       "sha256": "9cd47e282104a21be4f6367e35a3044665befb5d92d7a900802d4575dd57feb7"
