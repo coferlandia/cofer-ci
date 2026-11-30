@@ -1,6 +1,24 @@
 # Actualización de una instalación existente
 
-Este procedimiento cubre la actualización desde 0.2.x/0.3.x hasta la topología 0.4.x de tres runners pesados y un Gate liviano independiente. Las referencias a topologías anteriores se mantienen sólo para identificar y migrar instalaciones existentes.
+Este procedimiento cubre la actualización genérica desde 0.2.x/0.3.x hasta la topología 0.4.x de tres runners pesados y un Gate liviano independiente. Las referencias a topologías anteriores se mantienen sólo para identificar y migrar instalaciones existentes.
+
+## Aplicabilidad
+
+Este documento describe el procedimiento del **producto** para instalaciones que
+se administran directamente desde este checkout.
+
+La VM **CoferlandiaOne no se actualiza con este procedimiento**. Su autoridad de
+desired state, pin exacto, rollout, rollback y evidencia live reside en
+[`coferlandia/coferlandia_data/docs/CI_RUNBOOK.md`](https://github.com/coferlandia/coferlandia_data/blob/main/docs/CI_RUNBOOK.md).
+
+En CoferlandiaOne:
+
+- no ejecute `git pull` ni checkout manual en
+  `/home/ubuntu/docker-projects/coferlandia-ci-runner` para desplegar;
+- no use `scripts/update.sh` como mecanismo de rollout;
+- no reconcilie el stack con un `docker compose up` ad-hoc;
+- use exclusivamente la revisión aprobada en `coferlandia_data/ci/cofer-ci.env`
+  y el controlador host `scripts/cofer-ci-rollout.sh`.
 
 ## Objetivo
 
