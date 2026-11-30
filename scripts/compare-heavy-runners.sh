@@ -190,7 +190,7 @@ check_postgres_image() {
   [[ "$POSTGRES_ENABLED" == true ]] || return 0
   for runner in "${HEAVY_RUNNERS[@]}"; do
     compose exec -T "$runner" docker image inspect "$POSTGRES_IMAGE" >/dev/null 2>&1 || {
-      printf 'ERROR %s no tiene cacheada %s; el probe nunca hace docker pull\n' "$runner" "$POSTGRES_IMAGE" >&2
+      printf 'ERROR %s no tiene cacheada %s; el probe no descarga imágenes durante la medición\n' "$runner" "$POSTGRES_IMAGE" >&2
       return 3
     }
     id="$(postgres_image_id "$runner")"
