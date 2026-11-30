@@ -126,6 +126,36 @@
       "sha256": "a6380f21a1edf00911fe09def3437e56e5e6fe8d9db05529b530081a56dcbeb1"
     },
     {
+      "family": "skill:local-ci",
+      "source_path": "skills/engineering/local-ci/references/failure-and-correction.md",
+      "consumer_path": ".agents/skills/local-ci/references/failure-and-correction.md",
+      "sha256": "96ac3419d1afd6b02026fbd94e555f26d81e540f814d1fbc04f5a3563f267796"
+    },
+    {
+      "family": "skill:local-ci",
+      "source_path": "skills/engineering/local-ci/references/qualification-contract.md",
+      "consumer_path": ".agents/skills/local-ci/references/qualification-contract.md",
+      "sha256": "2362c4c64ad790b7fa6ccfedaa9a0a27bdb38d7910437714f323dabd36f3020b"
+    },
+    {
+      "family": "skill:local-ci",
+      "source_path": "skills/engineering/local-ci/references/repository-profile.md",
+      "consumer_path": ".agents/skills/local-ci/references/repository-profile.md",
+      "sha256": "3b2db31917e9249df710f8dcce54c2eeed1144a21ddde5dbe1b099ef4255e2e7"
+    },
+    {
+      "family": "skill:local-ci",
+      "source_path": "skills/engineering/local-ci/references/requalification.md",
+      "consumer_path": ".agents/skills/local-ci/references/requalification.md",
+      "sha256": "d69c177800b6648d72ec5805c60c8bf1a27f2e1c14087485b93ce161e347c4d2"
+    },
+    {
+      "family": "skill:local-ci",
+      "source_path": "skills/engineering/local-ci/SKILL.md",
+      "consumer_path": ".agents/skills/local-ci/SKILL.md",
+      "sha256": "b4d203d56c456c963bac42f23dddc14611ab6248350c9f9daa4e7449506b43ba"
+    },
+    {
       "family": "skill:local-release",
       "source_path": "skills/engineering/local-release/CHANGELOG.md",
       "consumer_path": ".agents/skills/local-release/CHANGELOG.md",
