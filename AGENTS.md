@@ -10,6 +10,7 @@
 - Los jobs pesados usan `[self-hosted, coferlandia-ci]`; el Gate liviano usa `[self-hosted, coferlandia-ci-gate]`.
 - No publiques puertos nuevos ni montes `/var/run/docker.sock` del host en runners o workflows.
 - No persistas PAT, tokens, claves SSH personales ni secretos productivos.
+- CoferlandiaOne es un host administrado: su desired state, rollout y rollback pertenecen a `coferlandia/coferlandia_data` (`docs/CI_RUNBOOK.md`); no usar `git pull`, `scripts/update.sh` ni `docker compose up` ad-hoc para desplegar allí.
 - El desarrollo se cierra al quedar integrado y verificado según el protocolo de delivery; release, deploy y post-deploy no son condición para cerrar un Issue de desarrollo.
 - Trabajo pendiente o preguntas materiales van a GitHub Issues; no crear `TODO.md` ni `HISTORY.md` como backlog paralelo.
 

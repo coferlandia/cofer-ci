@@ -43,7 +43,15 @@ La separación de los daemons es deliberada. Los hooks pueden eliminar contenedo
 
 ## Instalación y actualización
 
-La instalación limpia está documentada en [docs/CLEAN_INSTALL.md](docs/CLEAN_INSTALL.md) y la actualización de una instalación existente en [docs/UPGRADE.md](docs/UPGRADE.md).
+La instalación limpia está documentada en [docs/CLEAN_INSTALL.md](docs/CLEAN_INSTALL.md) y la actualización genérica de una instalación existente en [docs/UPGRADE.md](docs/UPGRADE.md).
+
+> **CoferlandiaOne es un host administrado.** Este repositorio define el producto,
+> pero la revisión exacta desplegable, la política host, el rollout y el rollback
+> de la VM CoferlandiaOne pertenecen a
+> [`coferlandia/coferlandia_data`](https://github.com/coferlandia/coferlandia_data/blob/main/docs/CI_RUNBOOK.md).
+> En ese host no use `git pull`, checkout manual, `scripts/update.sh` ni un
+> `docker compose up` ad-hoc como mecanismo de deploy. Siga el runbook host y
+> su controlador `scripts/cofer-ci-rollout.sh`.
 
 Antes de habilitar tres jobs pesados simultáneos en una VM compartida, validar capacidad real del host. Con los límites predeterminados, los máximos agregados alcanzan aproximadamente 3,75 CPU y 27 GiB de memoria; son límites, no reservas.
 

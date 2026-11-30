@@ -57,7 +57,9 @@ Actualizar imágenes sólo con los cuatro runners idle. `busy` y `unknown` nunca
 5. Revisar cambios de contrato antes de integrar.
 
 ## Deploy
-Seguir `docs/UPGRADE.md` para una instalación existente y `docs/CLEAN_INSTALL.md` para una instalación limpia. No mezclar una actualización de código con una intervención live no solicitada.
+CoferlandiaOne es un host administrado. Su desired state, pin exacto, rollout, rollback y evidencia live pertenecen a `coferlandia/coferlandia_data/docs/CI_RUNBOOK.md` y al controlador host `scripts/cofer-ci-rollout.sh`. En ese host no usar `git pull`, `scripts/update.sh` ni `docker compose up` ad-hoc como mecanismo de deploy.
+
+Para instalaciones administradas directamente desde este checkout, seguir `docs/UPGRADE.md`; para instalaciones limpias, `docs/CLEAN_INSTALL.md`.
 
 ## Troubleshooting
 - `docs/TROUBLESHOOTING.md`
