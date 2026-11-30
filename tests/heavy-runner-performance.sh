@@ -59,6 +59,18 @@ grep -Fq 'exec -T "$runner" bash -s -- "$POSTGRES_IMAGE" "$name"' "$TARGET" ||
   fail "PostgreSQL probe must execute explicitly with Bash"
 pass "probe shell runtime is explicit"
 
+grep -Fq 'POSTGRES_READY_TIMEOUT_SECONDS=20' "$TARGET" ||
+  fail "PostgreSQL readiness timeout must be explicit"
+grep -Fq 'compose_timeout "$CONTROL_TIMEOUT_SECONDS" exec -T "$runner" \' "$TARGET" ||
+  fail "PostgreSQL container start must use the control timeout"
+grep -Fq 'compose_timeout "$POSTGRES_READY_TIMEOUT_SECONDS" exec -T "$runner" bash -s -- "$name"' "$TARGET" ||
+  fail "PostgreSQL readiness must have its own timeout"
+grep -Fq 'compose_timeout "$POSTGRES_PROBE_TIMEOUT_SECONDS" exec -T "$runner" bash -s -- "$name"' "$TARGET" ||
+  fail "PostgreSQL workload must have its own timeout"
+declare -F postgres_probe_cleanup >/dev/null ||
+  fail "PostgreSQL probe cleanup helper missing"
+pass "PostgreSQL startup, readiness and workload are independently bounded"
+
 grep -Fq 'pgvector/pgvector:pg16' "$TARGET" ||
   fail "default PostgreSQL probe does not match the consumer image"
 grep -Fq 'docker image inspect "$POSTGRES_IMAGE"' "$TARGET" ||
@@ -89,6 +101,9 @@ FAKE_DD
 cat > "$tmp/bin/docker" <<'FAKE_DOCKER'
 #!/usr/bin/env bash
 set -Eeuo pipefail
+
+log="${FAKE_DOCKER_LOG:?}"
+printf '%s\n' "$*" >> "$log"
 
 case "${1:-}" in
   run)
@@ -123,6 +138,8 @@ FAKE_DOCKER
 chmod +x "$tmp/bin/dd" "$tmp/bin/docker"
 
 real_path="$PATH"
+export FAKE_DOCKER_LOG="$tmp/docker.log"
+: > "$FAKE_DOCKER_LOG"
 PATH="$tmp/bin:$PATH"
 
 compose_timeout() {
@@ -139,11 +156,17 @@ io_ms="$(io_probe_ms runner-01)" ||
   fail "storage probe did not return numeric milliseconds"
 
 pg_ms="$(postgres_probe_ms runner-01)" ||
-  fail "PostgreSQL probe body does not execute under the test harness"
+  fail "PostgreSQL probe lifecycle does not execute under the test harness"
 [[ "$pg_ms" =~ ^[0-9]+$ ]] ||
   fail "PostgreSQL probe did not return numeric milliseconds"
+grep -Fq 'run -d --rm --name coferlandia-parity-pg-01-' "$FAKE_DOCKER_LOG" ||
+  fail "PostgreSQL probe did not start a disposable container"
+grep -Fq 'exec ' "$FAKE_DOCKER_LOG" ||
+  fail "PostgreSQL probe did not execute readiness/workload commands"
+grep -Fq 'rm -f coferlandia-parity-pg-01-' "$FAKE_DOCKER_LOG" ||
+  fail "PostgreSQL probe did not clean up its disposable container"
 
 PATH="$real_path"
-pass "timed probe bodies execute with valid temporary identifiers"
+pass "timed probe bodies execute with valid identifiers and cleanup"
 
 printf '\nheavy runner performance tests passed\n'
