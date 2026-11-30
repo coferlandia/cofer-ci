@@ -81,6 +81,8 @@ grep -Fq 'pg_isready' "$TARGET" ||
   fail "PostgreSQL probe does not wait for readiness"
 grep -Fq 'generate_series(1, 100000)' "$TARGET" ||
   fail "PostgreSQL probe is not representative of the 100k-row latency surface"
+grep -Fq 'docker exec -i "$name" psql -v ON_ERROR_STOP=1' "$TARGET" ||
+  fail "PostgreSQL setup SQL must keep docker exec stdin open"
 if grep -Eq 'docker[[:space:]]+pull' "$TARGET"; then
   fail "comparison must not pull images inside the timed/safety-critical probe"
 fi
