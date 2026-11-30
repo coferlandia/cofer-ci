@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Separadas las fases del microprobe PostgreSQL: arranque, readiness y workload medido tienen límites independientes; el timeout de 20 s ya no se consume esperando que PostgreSQL arranque y el contenedor descartable se limpia explícitamente en todos los caminos.
+
 - Endurecidos los probes del comparador de heavy runners: se ejecutan explícitamente con Bash, usan identificadores temporales válidos y la suite ahora ejecuta realmente los cuerpos de storage/PostgreSQL con un harness simulado para detectar fallas antes del despliegue.
 
 - Corregidos los probe bodies del comparador de heavy runners para usar opciones POSIX compatibles bajo `sh -s`; los probes de storage y PostgreSQL ya no fallan por `pipefail` antes de medir.
