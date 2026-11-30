@@ -145,6 +145,36 @@
     },
     {
       "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/references/profile-contract.md",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/references/profile-contract.md",
+      "sha256": "62762ab2a43785db099de7b487d964da0d880fd08cf83576eff50c7654c21b12"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/references/publication-contract.md",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/references/publication-contract.md",
+      "sha256": "bb3599030025a1a3a5d5d410040b95cb50025cc3374ef2afb7c60543c3ab3eee"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/references/testing.md",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/references/testing.md",
+      "sha256": "0b5c63aa2170ff5961f1e14146f35a9646c62aeed0c444b924db2cf1cfb2ea71"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/scripts/coferlandia_ci_adapter_cli/__init__.py",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/scripts/coferlandia_ci_adapter_cli/__init__.py",
+      "sha256": "179996d3ba52c86aea0cd636121afe5290f3a41b4df85b185344066567fa3c91"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
+      "source_path": "skills/meta/coferlandia-ci-adapter/scripts/coferlandia-ci-adapter-cli.py",
+      "consumer_path": ".agents/skills/coferlandia-ci-adapter/scripts/coferlandia-ci-adapter-cli.py",
+      "sha256": "d51d8d646b0ad70a7f4347e33bf2b26f3d85298b46aa7e1ac97b5e3d2ea98af7"
+    },
+    {
+      "family": "skill:coferlandia-ci-adapter",
       "source_path": "skills/meta/coferlandia-ci-adapter/SKILL.md",
       "consumer_path": ".agents/skills/coferlandia-ci-adapter/SKILL.md",
       "sha256": "aa0a9ca6aca621f5ca6bc9d93917fbfd72fc491f70b04df61eb25be4657a2d31"
