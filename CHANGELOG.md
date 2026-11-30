@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Agregado un comparador on-demand de paridad para `runner-01` a `runner-03`: falla cerrado si hay jobs activos, reutiliza los leases existentes, detecta deriva de límites y compara latencia relativa de storage y de un PostgreSQL `pgvector/pgvector:pg16` de 100k filas, registrando además contexto de host y cgroups sin modificar thresholds de las aplicaciones.
+
 - Corregido el runner Gate para montar los hooks administrativos que ya tenía configurados; la validación de paquete y `verify-installation.sh` ahora prueban explícitamente que los hooks pre/post-job existen y son ejecutables dentro de todos los runners.
 
 - Los presupuestos de workspace/cache/DinD pasan a ser soft budgets activados sólo desde 75% de uso del filesystem CI; por debajo de ese umbral los workflows pesados conservan estado reciente aunque exceda esos tamaños. Se relajan además los defaults de reclaim para reducir churn entre ejecuciones pesadas.
