@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "scope": "consumer-runtime-subset",
+  "source_repository": "coferlandia/coferlandia-skills",
+  "source_release_version": "2.26.1",
+  "source_revision": "810d640134041625400ac174f04d2f14304dee2e",
+  "entries": [
+    {
+      "family": "prompts",
+      "source_path": "prompts/BOOTSTRAP.md",
+      "consumer_path": ".agents/prompts/BOOTSTRAP.md",
+      "sha256": "9ffc88211bb32d974092430eb2e0086bf76b991169a9affbff650dafc1ac06a2"
+    },
+    {
+      "family": "prompts",
+      "source_path": "prompts/INDEX.md",
+      "consumer_path": ".agents/prompts/INDEX.md",
+      "sha256": "26ef0165412426246bcaa802c4cfe6ec03554497ba70ba90114dbaf3d6354f17"
+    },
+    {
+      "family": "prompts",
+      "source_path": "prompts/chat-coder.md",
+      "consumer_path": ".agents/prompts/chat-coder.md",
+      "sha256": "1c9c34655d0eac53418c2651f23714120d7b3f08bc93d045edeac71f2abf842d"
+    },
+    {
+      "family": "prompts",
+      "source_path": "prompts/chat-release.md",
+      "consumer_path": ".agents/prompts/chat-release.md",
+      "sha256": "f32b6044cd36ac26b9719a1d0d368d8532f5f185c725f669b52b5dae7f98dc96"
+    },
+    {
+      "family": "prompts",
+      "source_path": "prompts/chat-reviewer.md",
+      "consumer_path": ".agents/prompts/chat-reviewer.md",
+      "sha256": "e4bffc051e278af2ded7b192284cac345cbc8efdc49e7c8cbf7d4ed25af17dad"
+    }
+  ],
+  "manifest_fingerprint": "PENDING"
+}
