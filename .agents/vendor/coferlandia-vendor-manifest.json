@@ -120,6 +120,24 @@
       "sha256": "1816c7ae440d8e8f828a11eaec0a4acc7941840f5d6e0639aa9a3f5bafc16a69"
     },
     {
+      "family": "skill:local-ci",
+      "source_path": "skills/engineering/local-ci/CHANGELOG.md",
+      "consumer_path": ".agents/skills/local-ci/CHANGELOG.md",
+      "sha256": "a6380f21a1edf00911fe09def3437e56e5e6fe8d9db05529b530081a56dcbeb1"
+    },
+    {
+      "family": "skill:local-release",
+      "source_path": "skills/engineering/local-release/CHANGELOG.md",
+      "consumer_path": ".agents/skills/local-release/CHANGELOG.md",
+      "sha256": "23360335102f3fa4eb29fc1568859c5f715babc911268a1a8fc0c57832b1b585"
+    },
+    {
+      "family": "skill:local-release",
+      "source_path": "skills/engineering/local-release/SKILL.md",
+      "consumer_path": ".agents/skills/local-release/SKILL.md",
+      "sha256": "8041ad2113a5eb0b3ad827164d4c560bc359aeb050db2d596d8e515002703824"
+    },
+    {
       "family": "skill:software-development",
       "source_path": "skills/engineering/software-development/CHANGELOG.md",
       "consumer_path": ".agents/skills/software-development/CHANGELOG.md",
@@ -130,6 +148,18 @@
       "source_path": "skills/engineering/software-development/references/architecture-gate.md",
       "consumer_path": ".agents/skills/software-development/references/architecture-gate.md",
       "sha256": "576fc39b861775c8df955b98509ae7f4bfec931e2f7f238d19d461ddcfdfdd19"
+    },
+    {
+      "family": "skill:software-development",
+      "source_path": "skills/engineering/software-development/references/external-specialists.md",
+      "consumer_path": ".agents/skills/software-development/references/external-specialists.md",
+      "sha256": "03d7ba62856624cb07f06b84212785211a69c3c81b96716c22c0aea74cec06bd"
+    },
+    {
+      "family": "skill:software-development",
+      "source_path": "skills/engineering/software-development/references/product-knowledge-impact.md",
+      "consumer_path": ".agents/skills/software-development/references/product-knowledge-impact.md",
+      "sha256": "cbb19d91797fe4f79f263b8637d2ccec5b1015dd4e762253f288cff7890af9cc"
     },
     {
       "family": "skill:software-development",
