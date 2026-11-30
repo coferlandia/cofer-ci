@@ -5,7 +5,6 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 HEAVY_RUNNERS=(runner-01 runner-02 runner-03)
 HEAVY_DINDS=(docker-ci-01 docker-ci-02 docker-ci-03)
-SAMPLES=1
 MAX_RELATIVE_RATIO=1.50
 CONTROL_TIMEOUT_SECONDS=10
 IO_PROBE_TIMEOUT_SECONDS=5
@@ -21,7 +20,6 @@ Uso:
 Compara los tres heavy runners sólo cuando están idle y bajo sus leases.
 
 Opciones:
-  --samples N             muestras por runner (default: 3)
   --max-ratio R           ratio máximo contra el peer más rápido (default: 1.50)
   --postgres-image IMAGE  imagen ya cacheada (default: pgvector/pgvector:pg16)
   --skip-postgres         omitir el microprobe PostgreSQL
@@ -32,16 +30,6 @@ Salida:
   2 = config drift o runner materialmente más lento
   3 = comparación incompleta/no segura (busy, unhealthy, imagen ausente, etc.)
 USAGE
-}
-
-median_ms() {
-  (( $# > 0 )) || return 1
-  printf '%s\n' "$@" | sort -n | awk '
-    { value[NR] = $1 }
-    END {
-      if (NR % 2) print value[(NR + 1) / 2]
-      else printf "%.0f\n", (value[NR / 2] + value[NR / 2 + 1]) / 2
-    }'
 }
 
 relative_status() {
@@ -61,9 +49,6 @@ relative_ratio() {
 parse_args() {
   while (( $# )); do
     case "$1" in
-      --samples)
-        [[ "${2:-}" =~ ^[1-9][0-9]*$ ]] || return 3
-        SAMPLES="$2"; shift 2 ;;
       --max-ratio)
         awk -v ratio="${2:-0}" 'BEGIN { exit !(ratio > 1) }' || return 3
         MAX_RELATIVE_RATIO="$2"; shift 2 ;;
@@ -285,9 +270,8 @@ compare_metric() {
 }
 
 run_comparison() {
-  local round offset slot runner ms failures=0
-  local -A io_samples=() pg_samples=() io_median=() pg_median=()
-  local -a values
+  local runner ms failures=0
+  local -A io_result=() pg_result=()
   local io_fast pg_fast
 
   all_heavy_runners_idle || return 3
@@ -298,47 +282,34 @@ run_comparison() {
 
   printf '\n========== PROBES =========='
   printf '\n'
-  for ((round=0; round<SAMPLES; round++)); do
-    for offset in 0 1 2; do
-      slot=$(((round + offset) % 3))
-      runner="${HEAVY_RUNNERS[$slot]}"
+  for runner in "${HEAVY_RUNNERS[@]}"; do
+    if ! ms="$(io_probe_ms "$runner")"; then
+      printf 'ERROR %s: storage probe excedió/falló dentro del límite\n' "$runner" >&2
+      return 3
+    fi
+    io_result["$runner"]="$ms"
 
-      if ! ms="$(io_probe_ms "$runner")"; then
-        printf 'ERROR %s: storage probe excedió/falló dentro del límite\n' "$runner" >&2
+    if [[ "$POSTGRES_ENABLED" == true ]]; then
+      if ! ms="$(postgres_probe_ms "$runner")"; then
+        printf 'ERROR %s: PostgreSQL probe excedió/falló dentro del límite\n' "$runner" >&2
         return 3
       fi
-      io_samples["$runner"]+=" $ms"
-
-      if [[ "$POSTGRES_ENABLED" == true ]]; then
-        if ! ms="$(postgres_probe_ms "$runner")"; then
-          printf 'ERROR %s: PostgreSQL probe excedió/falló dentro del límite\n' "$runner" >&2
-          return 3
-        fi
-        pg_samples["$runner"]+=" $ms"
-      fi
-      printf 'sample=%s runner=%s io_ms=%s' "$((round + 1))" "$runner" "${io_samples["$runner"]##* }"
-      [[ "$POSTGRES_ENABLED" == true ]] && printf ' postgres_ms=%s' "${pg_samples["$runner"]##* }"
-      printf '\n'
-    done
-  done
-
-  for runner in "${HEAVY_RUNNERS[@]}"; do
-    read -r -a values <<< "${io_samples["$runner"]}"
-    io_median["$runner"]="$(median_ms "${values[@]}")"
-    if [[ "$POSTGRES_ENABLED" == true ]]; then
-      read -r -a values <<< "${pg_samples["$runner"]}"
-      pg_median["$runner"]="$(median_ms "${values[@]}")"
+      pg_result["$runner"]="$ms"
     fi
+
+    printf 'runner=%s io_ms=%s' "$runner" "${io_result["$runner"]}"
+    [[ "$POSTGRES_ENABLED" == true ]] && printf ' postgres_ms=%s' "${pg_result["$runner"]}"
+    printf '\n'
   done
 
   printf '\n========== RELATIVE PARITY =========='
   printf '\nmax_ratio=%s\n' "$MAX_RELATIVE_RATIO"
-  io_fast="$(fastest "${io_median[runner-01]}" "${io_median[runner-02]}" "${io_median[runner-03]}")"
-  compare_metric io "$io_fast" "${io_median[runner-01]}" "${io_median[runner-02]}" "${io_median[runner-03]}" || failures=1
+  io_fast="$(fastest "${io_result[runner-01]}" "${io_result[runner-02]}" "${io_result[runner-03]}")"
+  compare_metric io "$io_fast" "${io_result[runner-01]}" "${io_result[runner-02]}" "${io_result[runner-03]}" || failures=1
 
   if [[ "$POSTGRES_ENABLED" == true ]]; then
-    pg_fast="$(fastest "${pg_median[runner-01]}" "${pg_median[runner-02]}" "${pg_median[runner-03]}")"
-    compare_metric postgres "$pg_fast" "${pg_median[runner-01]}" "${pg_median[runner-02]}" "${pg_median[runner-03]}" || failures=1
+    pg_fast="$(fastest "${pg_result[runner-01]}" "${pg_result[runner-02]}" "${pg_result[runner-03]}")"
+    compare_metric postgres "$pg_fast" "${pg_result[runner-01]}" "${pg_result[runner-02]}" "${pg_result[runner-03]}" || failures=1
   fi
 
   print_context
@@ -372,7 +343,7 @@ main() {
   }
 
   printf 'Coferlandia CI heavy-runner parity check\n'
-  printf 'samples=%s max_ratio=%s postgres=%s\n' "$SAMPLES" "$MAX_RELATIVE_RATIO" \
+  printf 'max_ratio=%s postgres=%s\n' "$MAX_RELATIVE_RATIO" \
     "$([[ "$POSTGRES_ENABLED" == true ]] && printf '%s' "$POSTGRES_IMAGE" || printf 'SKIP')"
 
   all_heavy_runners_idle || {
