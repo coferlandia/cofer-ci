@@ -99,6 +99,7 @@ service_signature() {
 
 check_peer_config() {
   local group service signature expected="" drift=0
+  local -a services=()
   for group in runner dind; do
     expected=""
     if [[ "$group" == runner ]]; then
@@ -258,15 +259,16 @@ fastest() {
 }
 
 compare_metric() {
-  local metric="$1" baseline="$2" runner observed status
+  local metric="$1" baseline="$2" runner observed status failures=0
   shift 2
   for runner in "${HEAVY_RUNNERS[@]}"; do
     observed="$1"; shift
     status="$(relative_status "$baseline" "$observed" "$MAX_RELATIVE_RATIO")"
-    printf 'metric=%-10s runner=%-9s median_ms=%-6s fastest_ms=%-6s ratio=%-5s status=%s\n' \
+    printf 'metric=%-10s runner=%-9s observed_ms=%-6s fastest_ms=%-6s ratio=%-5s status=%s\n' \
       "$metric" "$runner" "$observed" "$baseline" "$(relative_ratio "$baseline" "$observed")" "$status"
-    [[ "$status" == OK ]] || return 2
+    [[ "$status" == OK ]] || failures=1
   done
+  (( failures == 0 ))
 }
 
 run_comparison() {
