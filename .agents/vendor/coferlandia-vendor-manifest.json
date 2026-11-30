@@ -118,6 +118,36 @@
       "source_path": "prompts/registry.json",
       "consumer_path": ".agents/prompts/registry.json",
       "sha256": "1816c7ae440d8e8f828a11eaec0a4acc7941840f5d6e0639aa9a3f5bafc16a69"
+    },
+    {
+      "family": "skill:software-development",
+      "source_path": "skills/engineering/software-development/CHANGELOG.md",
+      "consumer_path": ".agents/skills/software-development/CHANGELOG.md",
+      "sha256": "7adfe58b484b3fef014bae18a3600735f3b7573bdf6cb9eae3b52fae4dc70dff"
+    },
+    {
+      "family": "skill:software-development",
+      "source_path": "skills/engineering/software-development/references/architecture-gate.md",
+      "consumer_path": ".agents/skills/software-development/references/architecture-gate.md",
+      "sha256": "576fc39b861775c8df955b98509ae7f4bfec931e2f7f238d19d461ddcfdfdd19"
+    },
+    {
+      "family": "skill:software-development",
+      "source_path": "skills/engineering/software-development/SKILL.md",
+      "consumer_path": ".agents/skills/software-development/SKILL.md",
+      "sha256": "36bd2df94016c928d7f8af2c9a6fed6cefa25331baf05eb236d40fed138ecb2f"
+    },
+    {
+      "family": "skill:using-project-skills",
+      "source_path": "skills/meta/using-project-skills/CHANGELOG.md",
+      "consumer_path": ".agents/skills/using-project-skills/CHANGELOG.md",
+      "sha256": "a51c79db68392eca3701b765d4668222351fd064ef8774a1e42d2b5244a71c1d"
+    },
+    {
+      "family": "skill:using-project-skills",
+      "source_path": "skills/meta/using-project-skills/SKILL.md",
+      "consumer_path": ".agents/skills/using-project-skills/SKILL.md",
+      "sha256": "101dd4674a93cf1ac012735b757a3925da4e63a9256a3c8caee511d8c52f6e53"
     }
   ],
   "manifest_fingerprint": "PENDING"
