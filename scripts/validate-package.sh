@@ -88,7 +88,12 @@ else
 fi
 
 
-grep -q '^CI_STORAGE_SIZE=80G
+grep -q '^CI_STORAGE_SIZE=80G$' .env.example &&
+  ok "Baseline de almacenamiento CI 80G" || fail "CI_STORAGE_SIZE debe ser 80G"
+
+grep -q '^CI_STORAGE_MIN_FREE_GIB=16$' .env.example &&
+  ok "Reserva global CI 16 GiB" || fail "CI_STORAGE_MIN_FREE_GIB debe ser 16"
+
 for hook in hooks/pre-job.sh hooks/post-job.sh; do
   grep -q 'source "/opt/runner-hooks/cache-pressure.sh"' "$hook" &&
     ok "$hook usa protección de cache por presión" ||
