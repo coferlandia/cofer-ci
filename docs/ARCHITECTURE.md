@@ -60,7 +60,7 @@ canónica versionada dentro del propio hook. Esa autoridad no proviene del envir
 del job. Un workflow con el mismo nombre en otro repositorio, otra ruta o un ref distinto
 conserva modo compartido. El lease exclusivo espera a que terminen los heavy jobs ya iniciados y,
 mientras está activo, los nuevos heavy jobs quedan bloqueados en `Set up runner` hasta
-que se libera. El Gate no participa de este lease.
+que se libera. El archivo de coordinación es host-owned y se monta read-only en los heavy runners, por lo que un job no puede reemplazar el inode usado por `flock`. El Gate no participa de este lease.
 
 El scheduling del workflow confiable sigue usando el pool heavy existente:
 
