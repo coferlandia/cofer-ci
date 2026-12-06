@@ -208,6 +208,34 @@ storage_any_pause_marker() {
   return 1
 }
 
+pause_storage_listener() {
+  local service="${1:-}" marker
+
+  [[ -n "$service" ]] || return 1
+  marker="$(storage_pause_marker "$service")" || return 1
+
+  if [[ "${CLEANUP_DRY_RUN:-false}" == true ]]; then
+    storage_recovery_log "dry-run: ${service} sería pausado con marker ${marker}"
+    return 0
+  fi
+
+  # Reserve el inode del marker antes de detener el listener. Si el filesystem
+  # está totalmente lleno y ni siquiera esto es posible, no dejamos un servicio
+  # detenido sin estado recuperable.
+  if ! touch "$marker"; then
+    storage_recovery_warn "${service}: no se pudo reservar marker de pausa; listener intacto"
+    return 1
+  fi
+
+  if compose stop "$service" >/dev/null 2>&1; then
+    return 0
+  fi
+
+  rm -f -- "$marker"
+  storage_recovery_warn "${service}: falló el stop; marker de pausa revertido"
+  return 1
+}
+
 recover_storage_paused_runner_if_possible() {
   local service="${1:-}" marker usage
 
