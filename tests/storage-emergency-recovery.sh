@@ -48,11 +48,20 @@ docker() {
         *) return 2 ;;
       esac
       ;;
+    exec)
+      if [[ "${3:-}" == "true" ]]; then
+        [[ "$MOCK_LISTENER_STATE" == running ]] && return 0
+        return 125
+      fi
+      if [[ "${3:-}" == "pgrep" && "${4:-}" == "-x" && "${5:-}" == "Runner.Worker" ]]; then
+        [[ "$MOCK_WORKER" == true ]] && return 0
+        return 1
+      fi
+      return 2
+      ;;
     top)
       printf 'COMMAND\n'
-      if [[ "$MOCK_WORKER" == true ]]; then
-        printf 'Runner.Worker\n'
-      fi
+      [[ "$MOCK_WORKER" == true ]] && printf 'Runner.Worker\n'
       return 0
       ;;
     *)
@@ -157,12 +166,13 @@ touch() {
   return 1
 }
 if pause_storage_listener runner-01; then
-  fail "listener was stopped even though an ENOSPC-safe pause marker could not be reserved"
+  fail "listener was stopped even though a pause marker could not be reserved"
 fi
 ! grep -q '^stop:runner-01$' "$ACTION_LOG" ||
   fail "pause marker failure still stopped the listener"
 unset -f touch
 pass "marker allocation failure leaves the listener untouched"
+
 MOCK_JOB_STATE=busy
 emergency_reclaim_runner_locked runner-01 01
 grep -q '^prune:docker-ci-01$' "$ACTION_LOG" ||
@@ -193,6 +203,35 @@ grep -q '^clear:01$' "$ACTION_LOG" ||
   fail "safe emergency did not leave a recovery marker"
 pass "safe emergency pauses, revalidates and reclaims regenerable runner state"
 
+rm -f -- "$(storage_pause_marker runner-01)"
+: > "$ACTION_LOG"
+ACTIVITY_COUNT_FILE="$TMP_ROOT/activity-count"
+printf '0\n' > "$ACTIVITY_COUNT_FILE"
+runner_activity() {
+  local count
+  count="$(cat "$ACTIVITY_COUNT_FILE")"
+  count=$((count + 1))
+  printf '%s\n' "$count" > "$ACTIVITY_COUNT_FILE"
+  if (( count == 1 )); then
+    printf 'idle\n'
+  else
+    printf 'busy\n'
+  fi
+}
+recovery_clear_regenerable_caches() {
+  printf 'cache:%s:%s\n' "$1" "${2:-false}" >> "$ACTION_LOG"
+}
+storage_reserve_breached() {
+  return 0
+}
+pressure_reclaim_runner_locked runner-01
+grep -q '^prune:docker-ci-01$' "$ACTION_LOG" ||
+  fail "pressure reclaim did not execute Docker-safe prune after initial idle proof"
+! grep -q '^cache:' "$ACTION_LOG" ||
+  fail "pressure reclaim deleted runner cache after activity changed while waiting on the lease"
+pass "pressure reclaim revalidates idle before destructive cache/workspace cleanup"
+
+touch "$(storage_pause_marker runner-01)"
 storage_usage_percent() { printf '69\n'; }
 storage_reserve_satisfied() { return 0; }
 wait_runner_healthy() { return 0; }
@@ -227,30 +266,4 @@ grep -q 'offline y ${service} permanece pausado por almacenamiento; no se reinic
   fail "remote self-healing can restart a storage-paused listener"
 pass "insufficient recovery is protected from restart/reclaim storms"
 
-: > "$ACTION_LOG"
-ACTIVITY_COUNT_FILE="$TMP_ROOT/activity-count"
-printf '0\n' > "$ACTIVITY_COUNT_FILE"
-runner_activity() {
-  local count
-  count="$(cat "$ACTIVITY_COUNT_FILE")"
-  count=$((count + 1))
-  printf '%s\n' "$count" > "$ACTIVITY_COUNT_FILE"
-  if (( count == 1 )); then
-    printf 'idle\n'
-  else
-    printf 'busy\n'
-  fi
-}
-recovery_clear_regenerable_caches() {
-  printf 'cache:%s:%s\n' "$1" "${2:-false}" >> "$ACTION_LOG"
-}
-storage_reserve_breached() {
-  return 0
-}
-pressure_reclaim_runner_locked runner-01
-grep -q '^prune:docker-ci-01$' "$ACTION_LOG" ||
-  fail "pressure reclaim did not execute Docker-safe prune after initial idle proof"
-! grep -q '^cache:' "$ACTION_LOG" ||
-  fail "pressure reclaim deleted runner cache after activity changed while waiting on the lease"
-pass "pressure reclaim revalidates idle before destructive cache/workspace cleanup"
 printf '\nstorage emergency recovery tests passed\n'
