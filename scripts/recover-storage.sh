@@ -21,9 +21,19 @@ recovery_usage_requires_pressure() {
 
 recovery_pressure_satisfied() {
   local usage aggressive="${DISK_AGGRESSIVE_PERCENT:-82}"
+  local recovery="${DISK_RECOVERY_PERCENT:-70}"
+
   usage="$(storage_usage_percent)"
-  [[ "$usage" =~ ^[0-9]+$ && "$aggressive" =~ ^[0-9]+$ ]] || return 1
-  (( usage < aggressive )) && storage_reserve_satisfied
+  [[ "$usage" =~ ^[0-9]+$ && "$aggressive" =~ ^[0-9]+$ && "$recovery" =~ ^[0-9]+$ ]] || return 1
+  storage_reserve_satisfied || return 1
+
+  # Si existe un listener pausado por storage, no alcanza con salir del umbral
+  # agresivo: hay que recuperar hasta el mismo nivel que permite reabrirlo.
+  if storage_any_pause_marker; then
+    (( usage <= recovery ))
+  else
+    (( usage < aggressive ))
+  fi
 }
 
 recovery_log_snapshot() {
