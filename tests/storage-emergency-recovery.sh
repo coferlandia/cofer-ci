@@ -14,6 +14,11 @@ MOCK_RESTARTS=0
 MOCK_WORKER=false
 MOCK_DIND_RUNNING=false
 MOCK_DIND_AVAILABLE=true
+MOCK_REMOTE_STATE=unavailable
+
+github_runner_emergency_state() {
+  printf '%s\n' "$MOCK_REMOTE_STATE"
+}
 
 compose() {
   if [[ "${1:-}" == "ps" && "${2:-}" == "-q" ]]; then
@@ -92,6 +97,19 @@ MOCK_DIND_AVAILABLE=false
 [[ "$(runner_emergency_job_state runner-01)" == unknown ]] ||
   fail "unavailable independent DinD evidence did not fail closed"
 pass "unhealthy listener with incomplete job evidence remains unknown"
+
+MOCK_DIND_AVAILABLE=true
+MOCK_REMOTE_STATE=busy
+[[ "$(runner_emergency_job_state runner-01)" == busy ]] ||
+  fail "GitHub busy evidence did not block emergency workspace cleanup"
+pass "remote GitHub busy state participates in the emergency safety proof"
+
+MOCK_REMOTE_STATE=unknown
+[[ "$(runner_emergency_job_state runner-01)" == unknown ]] ||
+  fail "configured but unavailable GitHub evidence did not fail closed"
+pass "failed configured remote evidence keeps emergency state unknown"
+
+MOCK_REMOTE_STATE=unavailable
 
 # shellcheck source=../scripts/recover-storage.sh
 source "$ROOT/scripts/recover-storage.sh"
