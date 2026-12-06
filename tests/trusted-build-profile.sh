@@ -84,8 +84,9 @@ for service in runner-01 runner-02 runner-03; do
   ' "$ROOT/compose.yml")"
   grep -Fq '/coordination:/ci-coordination' <<<"$block" ||
     fail "$service does not mount shared capacity coordination"
-  grep -Fq 'TRUSTED_BUILD_WORKFLOW_REF:' <<<"$block" ||
-    fail "$service does not receive trusted workflow identity"
+  if grep -Fq 'TRUSTED_BUILD_WORKFLOW_REF:' <<<"$block"; then
+    fail "$service must not receive trusted workflow authority through environment"
+  fi
   grep -Fq 'RUNNER_CAPACITY_LEASE_WAIT_SECONDS:' <<<"$block" ||
     fail "$service does not receive capacity lease timeout"
 done
