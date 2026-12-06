@@ -18,7 +18,8 @@ declare -F capacity_lease_mode >/dev/null || fail "capacity_lease_mode helper mi
 declare -F start_job_capacity_lease >/dev/null || fail "start_job_capacity_lease helper missing"
 declare -F stop_job_capacity_lease >/dev/null || fail "stop_job_capacity_lease helper missing"
 
-TRUSTED_BUILD_WORKFLOW_REF='coferlandia/flow/.github/workflows/trusted-sim-image-build.yml@refs/heads/main'
+CANONICAL_TRUSTED_REF='coferlandia/flow/.github/workflows/trusted-sim-image-build.yml@refs/heads/main'
+TRUSTED_BUILD_WORKFLOW_REF="$CANONICAL_TRUSTED_REF"
 GITHUB_WORKFLOW_REF='coferlandia/flow/.github/workflows/ordinary.yml@refs/heads/main'
 [[ "$(capacity_lease_mode)" == shared ]] || fail "ordinary heavy workflow must use shared lease"
 GITHUB_WORKFLOW_REF="$TRUSTED_BUILD_WORKFLOW_REF"
@@ -27,7 +28,11 @@ GITHUB_WORKFLOW_REF='coferlandia/other/.github/workflows/trusted-sim-image-build
 [[ "$(capacity_lease_mode)" == shared ]] || fail "same workflow name in another repo must not obtain exclusive lease"
 GITHUB_WORKFLOW_REF='coferlandia/flow/.github/workflows/trusted-sim-image-build.yml@refs/pull/333/merge'
 [[ "$(capacity_lease_mode)" == shared ]] || fail "unmerged workflow ref must not obtain exclusive lease"
-pass "workflow identity selects exclusive lease exactly"
+TRUSTED_BUILD_WORKFLOW_REF="$GITHUB_WORKFLOW_REF"
+[[ "$(capacity_lease_mode)" == shared ]] ||
+  fail "job-controlled trusted-ref override must not grant exclusive lease"
+TRUSTED_BUILD_WORKFLOW_REF="$CANONICAL_TRUSTED_REF"
+pass "workflow identity selects exclusive lease exactly and cannot self-authorize"
 
 TMP="$(mktemp -d)"
 trap 'stop_job_capacity_lease >/dev/null 2>&1 || true; rm -rf "$TMP"' EXIT
@@ -94,8 +99,11 @@ if grep -Fq 'if ! start_job_capacity_lease' "$ROOT/hooks/pre-job.sh"; then
 fi
 pass "pre-job preserves capacity lease failure status"
 
-grep -Fq 'TRUSTED_BUILD_WORKFLOW_REF=' "$ROOT/.env.example" ||
-  fail "trusted workflow identity is not documented in environment baseline"
+if grep -Fq 'TRUSTED_BUILD_WORKFLOW_REF=' "$ROOT/.env.example"; then
+  fail "trusted workflow authority must not be configurable through job environment"
+fi
+grep -Fq "CANONICAL_TRUSTED_BUILD_WORKFLOW_REF=" "$LEASE" ||
+  fail "trusted workflow authority is not product-owned"
 grep -Fq 'RUNNER_CAPACITY_LEASE_WAIT_SECONDS=' "$ROOT/.env.example" ||
   fail "capacity lease wait is not configurable"
 grep -Fq 'profile-trusted-build-capacity.sh' "$ROOT/docs/MAINTENANCE.md" ||
