@@ -14,3 +14,4 @@ Group=root
 Nice=10
 IOSchedulingClass=best-effort
 IOSchedulingPriority=7
+TimeoutStartSec=10min
