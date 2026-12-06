@@ -78,15 +78,11 @@ MOCK_LISTENER_HEALTH=unhealthy
 MOCK_RESTARTS=20
 [[ "$(runner_activity runner-01)" == unknown ]] ||
   fail "restart-loop did not reproduce runner_activity=unknown"
-if runner_idle_now() { [[ "$(runner_activity "$1")" == idle ]]; }; then
-  :
-fi
-normal_cleanup_allowed=false
 if [[ "$(runner_activity runner-01)" == idle ]]; then
-  normal_cleanup_allowed=true
-fi
-[[ "$normal_cleanup_allowed" == false ]] ||
   fail "normal cleanup would treat restart-loop unknown as idle"
+fi
+grep -Fq 'if [[ "$activity" != idle ]]; then' "$ROOT/scripts/cleanup.sh" ||
+  fail "normal cleanup no longer gates destructive work on exact idle state"
 pass "ENOSPC-style restart-loop reproduces unknown and normal cleanup remains fail-closed"
 
 storage_emergency_recovery_eligible runner-01 89 &&
