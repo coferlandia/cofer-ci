@@ -198,15 +198,25 @@ Previsualice antes de borrar:
 
 ```bash
 sudo ./scripts/cleanup.sh --dry-run
+sudo ./scripts/recover-storage.sh --pressure --dry-run
 ```
 
-Si el plan es razonable, ejecute:
+Si el listener sigue healthy/idle, ejecute el cleanup normal. Si la reserva global está comprometida, el coordinator de presión puede acelerar reclaim:
 
 ```bash
 sudo ./scripts/cleanup.sh
+sudo ./scripts/recover-storage.sh --pressure
 ```
 
-El cleanup sólo toca runners confirmados `idle`; `busy`, `unknown` o un lease ocupado se omiten. No elimine manualmente `runner-XX`, certificados ni el directorio completo de CI para resolver presión de disco.
+Si el filesystem ya está en emergencia y uno o más listeners están `restarting`/unhealthy por ENOSPC, use el modo específico:
+
+```bash
+sudo ./scripts/recover-storage.sh --emergency
+```
+
+El cleanup normal sólo toca runners confirmados `idle`; `busy`, `unknown` o un lease ocupado se omiten. El modo de emergencia tampoco interpreta `unknown` como idle: primero intenta reclaim DinD seguro y sólo pausa/limpia workspace/cache si puede demostrar que no hay `Runner.Worker` ni contenedores activos en el DinD del runner. No elimine manualmente `runner-XX`, certificados ni el directorio completo de CI para resolver presión de disco.
+
+Exit `76` significa que se intentó recovery pero el margen siguió siendo insuficiente o no pudo probarse la seguridad de algún listener. En ese estado los markers de pausa se conservan y el watchdog no reinicia esos listeners repetidamente.
 
 Para localizar crecimiento residual:
 
