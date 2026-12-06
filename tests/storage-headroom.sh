@@ -66,7 +66,37 @@ reclaim_dind_cache_if_needed "test-healthy"
   fail "healthy headroom pruned warm Docker state"
 pass "warm DinD state is preserved when global headroom is healthy"
 
-grep -q '^CI_STORAGE_MIN_FREE_GIB=16$' "$ROOT/.env.example" ||
+MOCK_USAGE=70
+MOCK_FREE_BYTES=$((20 * 1024 * 1024 * 1024))
+DOCKER_HOST=tcp://docker:2376
+for service in runner-01 runner-02 runner-03; do
+  ensure_heavy_job_headroom ||
+    fail "$service was blocked despite proven global reserve"
+done
+pass "all three heavy runners can pass admission while global reserve is intact"
+
+MOCK_FREE_BYTES=$((15 * 1024 * 1024 * 1024))
+if ensure_heavy_job_headroom; then
+  fail "heavy admission allowed a new workload below the global reserve"
+fi
+pass "new heavy workload is blocked below the global reserve"
+
+unset DOCKER_HOST
+MOCK_FREE_BYTES=$((1 * 1024 * 1024 * 1024))
+ensure_heavy_job_headroom ||
+  fail "Gate runner was incorrectly subjected to heavy DinD headroom admission"
+pass "Gate runner remains outside heavy-job storage admission"
+
+grep -q '^CI_STORAGE_MIN_FREE_GIB=16
+  fail "CI_STORAGE_MIN_FREE_GIB default missing"
+grep -q 'CI_STORAGE_MIN_FREE_GIB' "$ROOT/compose.yml" ||
+  fail "global reserve is not exposed to runner hooks"
+grep -q 'ensure_heavy_job_headroom' "$ROOT/hooks/pre-job.sh" ||
+  fail "heavy pre-job hook does not enforce admission headroom"
+pass "global headroom is wired into heavy-job admission"
+
+printf '\nstorage headroom tests passed\n'
+ "$ROOT/.env.example" ||
   fail "CI_STORAGE_MIN_FREE_GIB default missing"
 grep -q 'CI_STORAGE_MIN_FREE_GIB' "$ROOT/compose.yml" ||
   fail "global reserve is not exposed to runner hooks"
