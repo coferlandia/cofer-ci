@@ -18,6 +18,37 @@ El host y los hooks pre/post-job comparten un lock por runner en `cache-XX/.clea
 
 Nunca se borran automáticamente `runner-XX`, `.runner`, `.credentials*`, certificados TLS ni el storage completo.
 
+### Lease host-wide para trusted build
+
+Los heavy runners comparten `/srv/coferlandia-ci/coordination/heavy-jobs.lock`.
+Los jobs ordinarios mantienen un lock compartido durante toda su ejecución; el workflow
+confiable configurado por `TRUSTED_BUILD_WORKFLOW_REF` mantiene un lock exclusivo.
+Los listeners siguen online. La espera ocurre en el hook `Set up runner`, con
+`RUNNER_CAPACITY_LEASE_WAIT_SECONDS` como límite fail-closed.
+
+El estado del holder se guarda únicamente como PID en `/cache/.capacity-lease.pid`.
+Un PID obsoleto se descarta al iniciar el próximo job. El Gate no monta el directorio
+de coordinación y no participa de esta exclusión.
+
+### Perfil de capacidad de trusted build
+
+Con los tres heavy runners idle, capturar evidencia de capacidad antes de una
+calificación o de cambiar límites:
+
+```bash
+sudo bash scripts/profile-trusted-build-capacity.sh
+sudo bash scripts/profile-trusted-build-capacity.sh --runner runner-01
+```
+
+El perfil es de sólo lectura. Registra arquitectura/CPU/RAM/swap del host, límites
+efectivos y cgroups del listener/DinD, `memory.peak`, `memory.events`,
+`cpu.stat`, filesystem CI, `docker system df`, workers Buildx y uso de cache.
+No ejecuta pulls, builds, prunes, recreates, stops ni restarts.
+
+Para rollback del mecanismo, volver al pin de producto anterior mediante el
+controlador administrado de `coferlandia_data`. No hace falta desregistrar ni
+cuarentenar runners y el storage persistente no se elimina.
+
 ## Previsualización
 
 Antes de una intervención manual:
