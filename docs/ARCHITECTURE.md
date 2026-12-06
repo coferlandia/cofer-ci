@@ -55,9 +55,10 @@ La identidad autorizada es exacta:
 coferlandia/flow/.github/workflows/trusted-sim-image-build.yml@refs/heads/main
 ```
 
-El hook decide el modo con `GITHUB_WORKFLOW_REF`, que GitHub expone al job hook. Un
-workflow con el mismo nombre en otro repositorio, otra ruta o un ref distinto conserva
-modo compartido. El lease exclusivo espera a que terminen los heavy jobs ya iniciados y,
+El hook compara el `GITHUB_WORKFLOW_REF` suministrado por GitHub contra una identidad
+canónica versionada dentro del propio hook. Esa autoridad no proviene del environment
+del job. Un workflow con el mismo nombre en otro repositorio, otra ruta o un ref distinto
+conserva modo compartido. El lease exclusivo espera a que terminen los heavy jobs ya iniciados y,
 mientras está activo, los nuevos heavy jobs quedan bloqueados en `Set up runner` hasta
 que se libera. El Gate no participa de este lease.
 
