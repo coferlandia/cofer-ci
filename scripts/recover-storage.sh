@@ -54,10 +54,24 @@ recovery_clear_regenerable_caches() {
 }
 
 pressure_reclaim_runner_locked() {
-  local service="$1" index activity dind
+  local service="$1" index activity dind state
   index="${service##*-}"
 
   if [[ -f "$(storage_pause_marker "$service")" ]]; then
+    if [[ "$index" != "04" ]]; then
+      dind="docker-ci-${index}"
+      storage_recovery_prune_dind "$dind" || true
+    fi
+
+    state="$(runner_emergency_job_state "$service")"
+    if [[ "$state" != safe ]]; then
+      log "${service}: marker de pausa presente pero job_state=${state}; workspace/cache preservados"
+      return 0
+    fi
+
+    log "${service}: marker de pausa + job_state=safe; reclamando estado regenerable"
+    storage_recovery_clear_runner_data "$index" ||
+      warn "${service}: reclaim de estado regenerable pausado quedó incompleto"
     return 0
   fi
 
@@ -102,9 +116,7 @@ EMERGENCY_UNSAFE_COUNT=0
 EMERGENCY_AFFECTED_COUNT=0
 
 emergency_reclaim_runner_locked() {
-  local service="$1" index="$2" state dind marker
-
-  marker="$(storage_pause_marker "$service")"
+  local service="$1" index="$2" state dind
   if [[ "$index" != "04" ]]; then
     dind="docker-ci-${index}"
     storage_recovery_prune_dind "$dind" || true
