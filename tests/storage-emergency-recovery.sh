@@ -40,7 +40,10 @@ docker() {
       ;;
     top)
       printf 'COMMAND\n'
-      [[ "$MOCK_WORKER" == true ]] && printf 'Runner.Worker\n'
+      if [[ "$MOCK_WORKER" == true ]]; then
+        printf 'Runner.Worker\n'
+      fi
+      return 0
       ;;
     *)
       return 2
