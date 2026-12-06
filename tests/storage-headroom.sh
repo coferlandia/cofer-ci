@@ -87,16 +87,7 @@ ensure_heavy_job_headroom ||
   fail "Gate runner was incorrectly subjected to heavy DinD headroom admission"
 pass "Gate runner remains outside heavy-job storage admission"
 
-grep -q '^CI_STORAGE_MIN_FREE_GIB=16
-  fail "CI_STORAGE_MIN_FREE_GIB default missing"
-grep -q 'CI_STORAGE_MIN_FREE_GIB' "$ROOT/compose.yml" ||
-  fail "global reserve is not exposed to runner hooks"
-grep -q 'ensure_heavy_job_headroom' "$ROOT/hooks/pre-job.sh" ||
-  fail "heavy pre-job hook does not enforce admission headroom"
-pass "global headroom is wired into heavy-job admission"
-
-printf '\nstorage headroom tests passed\n'
- "$ROOT/.env.example" ||
+grep -q "^CI_STORAGE_MIN_FREE_GIB=16$" "$ROOT/.env.example" ||
   fail "CI_STORAGE_MIN_FREE_GIB default missing"
 grep -q 'CI_STORAGE_MIN_FREE_GIB' "$ROOT/compose.yml" ||
   fail "global reserve is not exposed to runner hooks"
