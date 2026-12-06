@@ -3,6 +3,10 @@ set -uo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=common.sh
 source "${SCRIPT_DIR}/common.sh"
+# shellcheck source=cleanup-guards.sh
+source "${SCRIPT_DIR}/cleanup-guards.sh"
+# shellcheck source=storage-recovery.sh
+source "${SCRIPT_DIR}/storage-recovery.sh"
 
 load_env
 load_monitor_env
@@ -17,12 +21,16 @@ TELEGRAM_CHAT_ID="${TELEGRAM_CHAT_ID:-}"
 ALERT_REPEAT_SECONDS="${ALERT_REPEAT_SECONDS:-3600}"
 RUNNER_OFFLINE_CHECKS_BEFORE_RESTART="${RUNNER_OFFLINE_CHECKS_BEFORE_RESTART:-2}"
 RUNNER_RESTART_COOLDOWN_SECONDS="${RUNNER_RESTART_COOLDOWN_SECONDS:-1800}"
+STORAGE_RECOVERY_COOLDOWN_SECONDS="${STORAGE_RECOVERY_COOLDOWN_SECONDS:-900}"
 
 if ! [[ "$RUNNER_OFFLINE_CHECKS_BEFORE_RESTART" =~ ^[1-9][0-9]*$ ]]; then
   fatal "RUNNER_OFFLINE_CHECKS_BEFORE_RESTART debe ser un entero mayor o igual a 1"
 fi
 if ! [[ "$RUNNER_RESTART_COOLDOWN_SECONDS" =~ ^[0-9]+$ ]]; then
   fatal "RUNNER_RESTART_COOLDOWN_SECONDS debe ser un entero mayor o igual a 0"
+fi
+if ! [[ "$STORAGE_RECOVERY_COOLDOWN_SECONDS" =~ ^[0-9]+$ ]]; then
+  fatal "STORAGE_RECOVERY_COOLDOWN_SECONDS debe ser un entero mayor o igual a 0"
 fi
 
 send_telegram() {
@@ -32,12 +40,7 @@ send_telegram() {
     return 0
   fi
 
-  curl -fsS --max-time 15 \
-    --request POST \
-    "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-    --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
-    --data-urlencode "text=${message}" \
-    >/dev/null
+  curl -fsS --max-time 15     --request POST     "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage"     --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}"     --data-urlencode "text=${message}"     >/dev/null
 }
 
 runner_state_file() {
@@ -68,7 +71,140 @@ EOF_RUNNER_STATE
   chmod 0600 "$file"
 }
 
+previous_status="unknown"
+previous_fingerprint=""
+last_alert_at=0
+storage_recovery_last_attempt_at=0
+storage_recovery_state=none
+if [[ -f "$STATE_FILE" ]]; then
+  # Archivo generado exclusivamente por este watchdog dentro de un directorio 0700.
+  # shellcheck disable=SC1090
+  source "$STATE_FILE"
+fi
+[[ "$storage_recovery_last_attempt_at" =~ ^[0-9]+$ ]] || storage_recovery_last_attempt_at=0
+
+now="$(date +%s)"
 issues=()
+storage_recovery_attempted=false
+storage_recovery_mode=none
+storage_recovery_before=""
+storage_recovery_after=""
+recovery_affected_services=()
+
+service_in_recovery_affected() {
+  local expected="$1" service
+  for service in "${recovery_affected_services[@]}"; do
+    [[ "$service" == "$expected" ]] && return 0
+  done
+  return 1
+}
+
+storage_recovery_needed() {
+  local usage="$1"
+  (( usage >= ${DISK_AGGRESSIVE_PERCENT:-82} )) || storage_reserve_breached || storage_any_pause_marker
+}
+
+run_storage_recovery_coordinator() {
+  local usage mode=none service elapsed rc marker_ready=false
+
+  ci_storage_verified || return 0
+  usage="$(storage_usage_percent)"
+  [[ "$usage" =~ ^[0-9]+$ ]] || return 0
+
+  if (( usage >= ${DISK_EMERGENCY_PERCENT:-90} )); then
+    for service in "${RUNNER_SERVICES[@]}"; do
+      if storage_emergency_recovery_eligible "$service" "$usage"; then
+        recovery_affected_services+=("$service")
+      fi
+    done
+    if (( ${#recovery_affected_services[@]} > 0 )); then
+      mode=emergency
+    fi
+  fi
+
+  if [[ "$mode" == none ]] && storage_recovery_needed "$usage"; then
+    mode=pressure
+  fi
+  [[ "$mode" != none ]] || {
+    storage_recovery_state=none
+    return 0
+  }
+
+  if storage_any_pause_marker && (( usage <= ${DISK_RECOVERY_PERCENT:-70} )); then
+    marker_ready=true
+  fi
+
+  elapsed=$((now - storage_recovery_last_attempt_at))
+  if [[ "$marker_ready" != true ]] &&
+     (( storage_recovery_last_attempt_at > 0 && elapsed < STORAGE_RECOVERY_COOLDOWN_SECONDS )); then
+    log "Storage recovery ${mode} diferido por cooldown (${elapsed}s/${STORAGE_RECOVERY_COOLDOWN_SECONDS}s)"
+    if [[ "$storage_recovery_state" == insufficient || "$storage_recovery_state" == failed ]]; then
+      issues+=("Recuperación de storage ${storage_recovery_state}; reintento bloqueado temporalmente por cooldown")
+    fi
+    return 0
+  fi
+
+  storage_recovery_mode="$mode"
+  storage_recovery_before="$usage"
+  storage_recovery_attempted=true
+
+  if "${SCRIPT_DIR}/recover-storage.sh" "--${mode}"; then
+    rc=0
+  else
+    rc=$?
+  fi
+  storage_recovery_after="$(storage_usage_percent 2>/dev/null || printf 'unknown')"
+
+  if [[ "$rc" -ne 75 ]]; then
+    storage_recovery_last_attempt_at="$now"
+  fi
+
+  case "$rc" in
+    0)
+      storage_recovery_state=succeeded
+      log "Storage recovery ${mode} completado: ${storage_recovery_before}% -> ${storage_recovery_after}%"
+      if [[ "$mode" == emergency ]]; then
+        send_telegram "✅ Coferlandia CI ejecutó recuperación automática de storage
+
+Servidor: $(hostname)
+Uso CI: ${storage_recovery_before}% → ${storage_recovery_after}%
+Listeners afectados: ${recovery_affected_services[*]:-ninguno}
+Estado local: recuperación completada; se verificará disponibilidad remota en este ciclo
+Fecha: $(date --iso-8601=seconds)" || true
+      fi
+      ;;
+    75)
+      storage_recovery_state=locked
+      log "Storage recovery ${mode} no tomó el lock global; otro cleanup/recovery está activo"
+      ;;
+    76)
+      storage_recovery_state=insufficient
+      issues+=("Recuperación de storage ${mode} intentada pero insuficiente: ${storage_recovery_before}% -> ${storage_recovery_after}%")
+      if [[ "$mode" == emergency ]]; then
+        send_telegram "🚨 Coferlandia CI intentó recuperación automática de storage pero fue insuficiente
+
+Servidor: $(hostname)
+Uso CI: ${storage_recovery_before}% → ${storage_recovery_after}%
+Los listeners inseguros/pausados no se reiniciarán automáticamente hasta recuperar margen y health
+Fecha: $(date --iso-8601=seconds)" || true
+      fi
+      ;;
+    *)
+      storage_recovery_state=failed
+      issues+=("Recuperación de storage ${mode} falló (rc=${rc})")
+      if [[ "$mode" == emergency ]]; then
+        send_telegram "🚨 Coferlandia CI falló al ejecutar recuperación automática de storage
+
+Servidor: $(hostname)
+Uso CI antes: ${storage_recovery_before}%
+Código: ${rc}
+Fecha: $(date --iso-8601=seconds)" || true
+      fi
+      ;;
+  esac
+}
+
+run_storage_recovery_coordinator
 
 if ! docker info >/dev/null 2>&1; then
   issues+=("Docker host no responde")
@@ -82,9 +218,7 @@ else
 
     state="$(docker inspect -f '{{.State.Status}}' "$cid" 2>/dev/null || echo unknown)"
     health="$(
-      docker inspect \
-        -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}n/a{{end}}' \
-        "$cid" 2>/dev/null || echo unknown
+      docker inspect         -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}n/a{{end}}'         "$cid" 2>/dev/null || echo unknown
     )"
     restarts="$(docker inspect -f '{{.RestartCount}}' "$cid" 2>/dev/null || echo 0)"
 
@@ -94,8 +228,7 @@ else
   done
 
   for dind in "${DIND_SERVICES[@]}"; do
-    compose exec -T "$dind" docker info >/dev/null 2>&1 || \
-      issues+=("Daemon ${dind} no responde")
+    compose exec -T "$dind" docker info >/dev/null 2>&1 ||       issues+=("Daemon ${dind} no responde")
   done
 fi
 
@@ -117,6 +250,11 @@ else
   elif (( usage >= ${DISK_WARN_PERCENT:-75} )); then
     issues+=("Almacenamiento CI alto: ${usage}%")
   fi
+  if storage_reserve_breached; then
+    free_bytes="$(storage_free_bytes 2>/dev/null || printf 'unknown')"
+    reserve_bytes="$(storage_reserve_bytes 2>/dev/null || printf 'unknown')"
+    issues+=("Reserva global CI comprometida: free_bytes=${free_bytes} reserve_bytes=${reserve_bytes}")
+  fi
 fi
 
 image_physical="n/d"
@@ -136,11 +274,7 @@ if [[ -n "${GITHUB_MONITOR_TOKEN:-}" ]]; then
   fi
 
   response="$(
-    curl -fsS --max-time 15 \
-      -H 'Accept: application/vnd.github+json' \
-      -H "Authorization: Bearer ${GITHUB_MONITOR_TOKEN}" \
-      -H "X-GitHub-Api-Version: ${GITHUB_API_VERSION:-2026-03-10}" \
-      "$api" 2>/dev/null || true
+    curl -fsS --max-time 15       -H 'Accept: application/vnd.github+json'       -H "Authorization: Bearer ${GITHUB_MONITOR_TOKEN}"       -H "X-GitHub-Api-Version: ${GITHUB_API_VERSION:-2026-03-10}"       "$api" 2>/dev/null || true
   )"
 
   if ! jq -e '.runners | arrays' <<<"$response" >/dev/null 2>&1; then
@@ -149,9 +283,7 @@ if [[ -n "${GITHUB_MONITOR_TOKEN:-}" ]]; then
     for service in "${RUNNER_SERVICES[@]}"; do
       name="$(runner_name "$service")"
       remote_status="$(
-        jq -r --arg name "$name" \
-          '.runners[]? | select(.name == $name) | .status' \
-          <<<"$response" |
+        jq -r --arg name "$name"           '.runners[]? | select(.name == $name) | .status'           <<<"$response" |
           head -n1
       )"
 
@@ -175,6 +307,22 @@ if [[ -n "${GITHUB_MONITOR_TOKEN:-}" ]]; then
 
       if [[ "$remote_status" != "offline" ]]; then
         issues+=("GitHub ${name}: estado remoto inesperado ${remote_status}")
+        save_runner_state "$service"
+        continue
+      fi
+
+      if [[ -f "$(storage_pause_marker "$service")" ]]; then
+        issues+=("GitHub ${name}: offline y ${service} permanece pausado por almacenamiento; no se reinicia")
+        save_runner_state "$service"
+        continue
+      fi
+
+      if [[ "$storage_recovery_attempted" == true &&
+            "$storage_recovery_state" == succeeded ]] &&
+         service_in_recovery_affected "$service"; then
+        runner_offline_checks=0
+        runner_recovery_pending=1
+        issues+=("GitHub ${name}: offline después de recuperación de storage; esperando verificación remota")
         save_runner_state "$service"
         continue
       fi
@@ -212,9 +360,7 @@ if [[ -n "${GITHUB_MONITOR_TOKEN:-}" ]]; then
       if [[ -n "$cid" ]]; then
         local_state="$(docker inspect -f '{{.State.Status}}' "$cid" 2>/dev/null || true)"
         local_health="$(
-          docker inspect \
-            -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}n/a{{end}}' \
-            "$cid" 2>/dev/null || true
+          docker inspect             -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}n/a{{end}}'             "$cid" 2>/dev/null || true
         )"
       fi
 
@@ -236,14 +382,6 @@ if [[ -n "${GITHUB_MONITOR_TOKEN:-}" ]]; then
       save_runner_state "$service"
     done
   fi
-fi
-
-previous_status="unknown"
-previous_fingerprint=""
-last_alert_at=0
-if [[ -f "$STATE_FILE" ]]; then
-  # shellcheck disable=SC1090
-  source "$STATE_FILE"
 fi
 
 if (( ${#issues[@]} > 0 )); then
@@ -269,6 +407,8 @@ Fecha: $(date --iso-8601=seconds)"
 previous_status=failed
 previous_fingerprint=${fingerprint}
 last_alert_at=${last_alert_at}
+storage_recovery_last_attempt_at=${storage_recovery_last_attempt_at}
+storage_recovery_state=${storage_recovery_state}
 EOF_STATE
   printf '%s\n' "$details" >&2
   exit 1
@@ -289,6 +429,8 @@ cat > "$STATE_FILE" <<EOF_STATE
 previous_status=healthy
 previous_fingerprint=
 last_alert_at=0
+storage_recovery_last_attempt_at=${storage_recovery_last_attempt_at}
+storage_recovery_state=${storage_recovery_state}
 EOF_STATE
 
 log "Watchdog OK"
