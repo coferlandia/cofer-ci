@@ -42,6 +42,35 @@ Docker Engine no ofrece namespaces independientes por cliente. Por ese motivo, l
 - Un cuarto job pesado queda en cola; el Gate puede correr en paralelo en `runner-04`.
 - Dentro de cada job pueden ejecutarse múltiples procesos y contenedores.
 
+## Perfil de trusted build
+
+Los tres heavy runners permanecen registrados, online y disponibles. Los jobs pesados
+ordinarios se programan con las etiquetas existentes y toman un lease host-wide en modo
+compartido durante toda su ejecución. El workflow integrado autorizado para builds de
+imagen excepcionalmente pesados toma el mismo lease en modo exclusivo.
+
+La identidad autorizada es exacta:
+
+```text
+coferlandia/flow/.github/workflows/trusted-sim-image-build.yml@refs/heads/main
+```
+
+El hook decide el modo con `GITHUB_WORKFLOW_REF`, que GitHub expone al job hook. Un
+workflow con el mismo nombre en otro repositorio, otra ruta o un ref distinto conserva
+modo compartido. El lease exclusivo espera a que terminen los heavy jobs ya iniciados y,
+mientras está activo, los nuevos heavy jobs quedan bloqueados en `Set up runner` hasta
+que se libera. El Gate no participa de este lease.
+
+El scheduling del workflow confiable sigue usando el pool heavy existente:
+
+```yaml
+runs-on: [self-hosted, Linux, ARM64, coferlandia-ci, docker]
+```
+
+Esto evita cuarentenas, runners apagados y un daemon Docker compartido. El aislamiento
+de Docker por runner se mantiene; el lease agrega exclusión temporal de capacidad del
+host, no conectividad entre pares.
+
 ## Aislamiento
 
 ```text
