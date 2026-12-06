@@ -54,6 +54,7 @@ github_runner_is_online() {
 check "Docker host responde" docker info
 check "Filesystem CI montado" mountpoint -q "$CI_STORAGE_ROOT"
 check "Filesystem CI usa la imagen loop esperada" ci_storage_verified
+check "Lock global de cleanup precreado" test -f "$CI_STORAGE_ROOT/.cleanup.lock"
 check "fstrim disponible en el host" command -v fstrim
 
 for index in 01 02 03; do
