@@ -55,6 +55,7 @@ check "Docker host responde" docker info
 check "Filesystem CI montado" mountpoint -q "$CI_STORAGE_ROOT"
 check "Filesystem CI usa la imagen loop esperada" ci_storage_verified
 check "fstrim disponible en el host" command -v fstrim
+check "Lease global de jobs pesados disponible" test -r "$CI_STORAGE_ROOT/coordination/heavy-jobs.lock"
 
 for index in 01 02 03; do
   runner="runner-${index}"
@@ -69,6 +70,8 @@ for index in 01 02 03; do
   check "TMPDIR acotado en ${runner}" compose exec -T "$runner" sh -c 'test "$TMPDIR" = /cache/tmp'
   check "Hook pre-job ejecutable en ${runner}" compose exec -T "$runner" test -x /opt/runner-hooks/pre-job.sh
   check "Hook post-job ejecutable en ${runner}" compose exec -T "$runner" test -x /opt/runner-hooks/post-job.sh
+  check "Hook capacity lease ejecutable en ${runner}" compose exec -T "$runner" test -x /opt/runner-hooks/job-capacity-lease.sh
+  check "Lease global montado en ${runner}" compose exec -T "$runner" test -r /ci-coordination/heavy-jobs.lock
   check "${dind} responde" compose exec -T "$dind" docker info
   check "Docker Compose dentro de ${runner}" compose exec -T "$runner" docker compose version
   check "Salida HTTPS de ${runner} hacia GitHub"     compose exec -T "$runner" curl -fsS --max-time 15 https://api.github.com/zen
