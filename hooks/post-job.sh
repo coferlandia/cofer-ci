@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Limpieza liviana del Docker CI asignado exclusivamente a este runner.
-# El post-job comparte lease con el mantenimiento del host.
+# El post-job comparte lease con el mantenimiento del host y libera al final
+# el lease global de capacidad que cubrió toda la ejecución del job.
 set -uo pipefail
 # shellcheck source=cache-pressure.sh
 source "/opt/runner-hooks/cache-pressure.sh"
 # shellcheck source=runner-lease.sh
 source "/opt/runner-hooks/runner-lease.sh"
+# shellcheck source=job-capacity-lease.sh
+source "/opt/runner-hooks/job-capacity-lease.sh"
 
 log() {
   printf '[post-job] %s\n' "$*"
@@ -34,12 +37,16 @@ post_job_main() {
   docker system df || true
 }
 
-if with_runner_cleanup_lease post_job_main; then
-  exit 0
+rc=0
+with_runner_cleanup_lease post_job_main || rc=$?
+
+if [[ -n "${DOCKER_HOST:-}" ]]; then
+  stop_job_capacity_lease || true
 fi
 
-rc=$?
-if [[ "$rc" -eq 75 ]]; then
+if [[ "$rc" -eq 0 ]]; then
+  exit 0
+elif [[ "$rc" -eq 75 ]]; then
   log "ADVERTENCIA: mantenimiento del host en curso; se difiere la limpieza post-job"
 else
   log "ADVERTENCIA: limpieza post-job falló (rc=$rc); el timer la reintentará"
