@@ -22,7 +22,8 @@ Nunca se borran automáticamente `runner-XX`, `.runner`, `.credentials*`, certif
 
 Los heavy runners comparten `/srv/coferlandia-ci/coordination/heavy-jobs.lock`.
 Los jobs ordinarios mantienen un lock compartido durante toda su ejecución; el workflow
-confiable configurado por `TRUSTED_BUILD_WORKFLOW_REF` mantiene un lock exclusivo.
+confiable cuya identidad exacta está versionada en `hooks/job-capacity-lease.sh` mantiene
+un lock exclusivo. La autoridad no puede redefinirse desde el environment de un job.
 Los listeners siguen online. La espera ocurre en el hook `Set up runner`, con
 `RUNNER_CAPACITY_LEASE_WAIT_SECONDS` como límite fail-closed.
 
