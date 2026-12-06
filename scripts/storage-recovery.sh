@@ -98,8 +98,74 @@ runner_listener_degraded() {
   return 1
 }
 
+github_runner_emergency_state() {
+  local service="${1:-}" name api response remote_busy
+
+  [[ -n "$service" ]] || {
+    printf 'unknown\n'
+    return 0
+  }
+
+  if [[ -z "${GITHUB_MONITOR_TOKEN:-}" ]]; then
+    printf 'unavailable\n'
+    return 0
+  fi
+
+  if ! command -v curl >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1; then
+    printf 'unknown\n'
+    return 0
+  fi
+
+  name="$(runner_name "$service")"
+  if [[ "${GITHUB_SCOPE_TYPE:-org}" == repo ]]; then
+    [[ -n "${GITHUB_OWNER:-}" && -n "${GITHUB_REPOSITORY:-}" ]] || {
+      printf 'unknown\n'
+      return 0
+    }
+    api="https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPOSITORY}/actions/runners?per_page=100"
+  else
+    [[ -n "${GITHUB_OWNER:-}" ]] || {
+      printf 'unknown\n'
+      return 0
+    }
+    api="https://api.github.com/orgs/${GITHUB_OWNER}/actions/runners?per_page=100"
+  fi
+
+  response="$(
+    curl -fsS --max-time 15 \
+      -H 'Accept: application/vnd.github+json' \
+      -H "Authorization: Bearer ${GITHUB_MONITOR_TOKEN}" \
+      -H "X-GitHub-Api-Version: ${GITHUB_API_VERSION:-2026-03-10}" \
+      "$api" 2>/dev/null || true
+  )"
+
+  if ! jq -e '.runners | arrays' <<<"$response" >/dev/null 2>&1; then
+    printf 'unknown\n'
+    return 0
+  fi
+
+  remote_busy="$(
+    jq -r --arg name "$name" \
+      '.runners[]? | select(.name == $name) | .busy' \
+      <<<"$response" |
+      head -n1
+  )"
+
+  case "$remote_busy" in
+    true)
+      printf 'busy\n'
+      ;;
+    false)
+      printf 'safe\n'
+      ;;
+    *)
+      printf 'unknown\n'
+      ;;
+  esac
+}
+
 runner_emergency_job_state() {
-  local service="${1:-}" cid state processes index dind running_containers
+  local service="${1:-}" cid state processes index dind running_containers remote_state
 
   if [[ -z "$service" ]]; then
     printf 'unknown\n'
@@ -144,6 +210,24 @@ runner_emergency_job_state() {
       return 0
     fi
   fi
+
+  remote_state="$(github_runner_emergency_state "$service")"
+  case "$remote_state" in
+    busy)
+      printf 'busy\n'
+      return 0
+      ;;
+    unknown)
+      printf 'unknown\n'
+      return 0
+      ;;
+    safe|unavailable)
+      ;;
+    *)
+      printf 'unknown\n'
+      return 0
+      ;;
+  esac
 
   printf 'safe\n'
 }
