@@ -2,6 +2,35 @@
 
 ## Active Records
 
+## DECISION-20261206-001 - Reserva global y recuperación de storage sin reinterpretar unknown
+
+Status: accepted
+Date: 2026-12-06
+Area: operations
+
+Context:
+Los soft budgets por runner suman más que la capacidad física compartida y un ENOSPC puede impedir que el listener permanezca ejecutable. En ese estado `runner_activity=unknown` protege correctamente el job, pero también impide que el cleanup normal rompa el deadlock.
+
+Decision:
+Mantener `idle/busy/unknown` fail-closed para toda limpieza normal y agregar dos controles ortogonales: una reserva global mínima de espacio libre para admitir nuevos jobs pesados y un coordinator de emergencia que sólo se habilita con presión crítica + listener degradado. La excepción de emergencia usa evidencia independiente del listener para descartar `Runner.Worker` y trabajo DinD; si no puede probar seguridad, preserva workspace/cache y limita el reclaim a objetos Docker no referenciados. Un listener pausado sólo se reabre bajo el umbral de recuperación y después de health local exitoso.
+
+Reasons:
+- Evita que la suma de soft budgets sea tratada como garantía de capacidad.
+- Rompe el deadlock ENOSPC/restart-loop sin convertir `unknown` en `idle`.
+- Docker puede reclamar imágenes/build cache no referenciados aun cuando el proceso del listener no sea consultable.
+- Los markers y cooldowns separan recuperación insuficiente de restart storms.
+
+Consequences:
+- Un nuevo job pesado puede ser rechazado por el pre-job si no existe la reserva global después del reclaim seguro.
+- Bajo presión agresiva se sacrifica warm cache reciente antes que el margen final del filesystem.
+- La verificación remota posterior depende de `GITHUB_MONITOR_TOKEN`; sin ese token se conserva evidencia local/journald.
+
+Sources:
+- `scripts/storage-recovery.sh`
+- `scripts/recover-storage.sh`
+- `docs/MAINTENANCE.md`
+- `docs/MONITORING.md`
+
 ## DECISION-20261130-001 - Un daemon Docker CI por runner pesado
 
 Status: accepted

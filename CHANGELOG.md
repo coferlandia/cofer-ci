@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Agregada una reserva global de almacenamiento y recuperación coordinada para romper el deadlock ENOSPC/restart-loop sin relajar el fail-closed normal: los jobs pesados validan headroom antes de iniciar, DinD puede liberar imágenes/build cache no referenciados bajo presión y el watchdog dispone de un modo de emergencia serializado con prueba independiente de ausencia de trabajo, markers, health-check y cooldown.
+
 - Corregido el setup SQL del microprobe PostgreSQL para ejecutar `psql` con `docker exec -i`; el heredoc de creación de las 100k filas llega ahora realmente al proceso dentro del contenedor.
 
 - La validación de `cofer-ci` ejecuta ahora el `postgres_probe_ms` real dos veces contra `pgvector/pgvector:pg16` en Docker dentro de GitHub Actions, verificando init completo, readiness final, workload de 100k filas, timing numérico y cleanup antes de permitir un release.

@@ -32,6 +32,9 @@ pre_job_main() {
   docker network prune -f >/dev/null 2>&1 || true
   docker volume prune -f >/dev/null 2>&1 || true
 
+  reclaim_dind_cache_if_needed "pre-job"
+  ensure_heavy_job_headroom || return 1
+
   docker system df || true
 }
 

@@ -44,6 +44,9 @@ El comparador de performance se usa sólo con los heavy runners idle.
 ```bash
 sudo ./scripts/cleanup.sh --dry-run
 sudo ./scripts/cleanup.sh
+sudo ./scripts/recover-storage.sh --pressure --dry-run
+sudo ./scripts/recover-storage.sh --pressure
+# --emergency se reserva para filesystem crítico + listener degradado/restarting.
 ./scripts/update.sh
 ```
 

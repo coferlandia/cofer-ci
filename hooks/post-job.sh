@@ -33,7 +33,7 @@ post_job_main() {
   docker network prune -f >/dev/null 2>&1 || true
   docker volume prune -f >/dev/null 2>&1 || true
 
-  log "Se conservan imágenes y build cache reutilizables"
+  reclaim_dind_cache_if_needed "post-job"
   docker system df || true
 }
 

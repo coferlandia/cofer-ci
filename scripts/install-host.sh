@@ -69,6 +69,12 @@ touch "$CI_STORAGE_ROOT/coordination/heavy-jobs.lock"
 chown 1001:123 "$CI_STORAGE_ROOT/coordination/heavy-jobs.lock"
 chmod 0644 "$CI_STORAGE_ROOT/coordination/heavy-jobs.lock"
 
+# Precrear el lock global evita depender de crear un inode nuevo cuando el
+# filesystem ya está bajo presión extrema.
+touch "$CI_STORAGE_ROOT/.cleanup.lock"
+chown root:root "$CI_STORAGE_ROOT/.cleanup.lock"
+chmod 0600 "$CI_STORAGE_ROOT/.cleanup.lock"
+
 for index in 01 02 03; do
   mkdir -p     "$CI_STORAGE_ROOT/runner-${index}"     "$CI_STORAGE_ROOT/work-${index}"     "$CI_STORAGE_ROOT/cache-${index}/toolcache"     "$CI_STORAGE_ROOT/cache-${index}/nuget"     "$CI_STORAGE_ROOT/cache-${index}/npm"     "$CI_STORAGE_ROOT/cache-${index}/pip"     "$CI_STORAGE_ROOT/cache-${index}/tmp"     "$CI_STORAGE_ROOT/docker-${index}"     "$CI_STORAGE_ROOT/certs-${index}"
 

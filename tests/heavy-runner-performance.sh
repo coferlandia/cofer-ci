@@ -67,6 +67,13 @@ grep -Fq "PostgreSQL init process complete; ready for start up." "$TARGET" ||
   fail "PostgreSQL readiness must wait for official init-complete marker"
 grep -Fq 'stable=$((stable + 1))' "$TARGET" ||
   fail "PostgreSQL readiness must require stable final-server readiness"
+
+marker_scan_count="$(grep -Fc 'docker logs "$name" 2>&1 | grep -F "$marker" >/dev/null' "$TARGET" || true)"
+[[ "$marker_scan_count" -eq 2 ]] ||
+  fail "PostgreSQL init marker scans must consume docker logs fully under pipefail"
+if grep -Fq 'docker logs "$name" 2>&1 | grep -Fq "$marker"' "$TARGET"; then
+  fail "PostgreSQL init marker scan still permits grep -q SIGPIPE under pipefail"
+fi
 grep -Fq 'compose_timeout "$POSTGRES_PROBE_TIMEOUT_SECONDS" exec -T "$runner" bash -s -- "$name"' "$TARGET" ||
   fail "PostgreSQL workload must have its own timeout"
 declare -F postgres_probe_cleanup >/dev/null ||

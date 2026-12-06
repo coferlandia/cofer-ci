@@ -106,6 +106,18 @@ Máximo agregado aproximado del stack, considerando los límites de memoria y CP
 
 Los límites son máximos, no reservas. Antes de habilitar tres jobs pesados simultáneos en una VM compartida, validar capacidad real del host y conservar margen para el sistema operativo y el stack productivo.
 
+## Invariante global de capacidad
+
+El filesystem CI mantiene una reserva global independiente de los soft budgets por runner:
+
+```env
+CI_STORAGE_MIN_FREE_GIB=16
+```
+
+Los budgets de workspace/cache/DinD son objetivos de reclaim y su suma puede superar deliberadamente los 80 GiB del filesystem. Por eso no constituyen una garantía de capacidad. La reserva global es el límite de admisión: los hooks de un runner pesado intentan reclaim seguro antes de empezar y rechazan el nuevo job si el espacio libre sigue por debajo de la reserva. Un workflow que ya está ejecutándose no se termina por este mecanismo.
+
+El watchdog usa la misma señal para pedir reclaim coordinado antes de ENOSPC; a partir de la presión agresiva también pueden descartarse imágenes no referenciadas y build cache reciente de runners idle.
+
 ## Datos persistentes
 
 ```text

@@ -23,7 +23,9 @@ for executable in \
   scripts/cleanup-guards.sh \
   scripts/compare-heavy-runners.sh \
   scripts/loop-maintenance.sh \
-  scripts/storage-policy.sh; do
+  scripts/recover-storage.sh \
+  scripts/storage-policy.sh \
+  scripts/storage-recovery.sh; do
   if [[ -x "$executable" ]]; then
     ok "Modo ejecutable: $executable"
   else
@@ -60,7 +62,7 @@ for service in runner-01 runner-02 runner-03 runner-04 docker-ci-01 docker-ci-02
   grep -q "^  ${service}:" compose.yml && ok "Servicio ${service}" || fail "Servicio ${service}"
 done
 
-for setting in RUNNER_OFFLINE_CHECKS_BEFORE_RESTART RUNNER_RESTART_COOLDOWN_SECONDS; do
+for setting in RUNNER_OFFLINE_CHECKS_BEFORE_RESTART RUNNER_RESTART_COOLDOWN_SECONDS STORAGE_RECOVERY_COOLDOWN_SECONDS; do
   grep -q "^${setting}=" monitoring.env.example && \
     ok "Configuración watchdog ${setting}" || \
     fail "Configuración watchdog ${setting}"
@@ -88,6 +90,9 @@ fi
 
 grep -q '^CI_STORAGE_SIZE=80G$' .env.example &&
   ok "Baseline de almacenamiento CI 80G" || fail "CI_STORAGE_SIZE debe ser 80G"
+
+grep -q '^CI_STORAGE_MIN_FREE_GIB=16$' .env.example &&
+  ok "Reserva global CI 16 GiB" || fail "CI_STORAGE_MIN_FREE_GIB debe ser 16"
 
 for hook in hooks/pre-job.sh hooks/post-job.sh; do
   grep -q 'source "/opt/runner-hooks/cache-pressure.sh"' "$hook" &&

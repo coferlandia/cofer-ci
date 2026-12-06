@@ -71,6 +71,23 @@ La política es deliberadamente conservadora:
 
 El estado por runner se persiste bajo `/var/lib/coferlandia-ci-watchdog/`, por lo que un nuevo ciclo del timer conserva contadores, cooldown y recuperaciones pendientes.
 
+## Recuperación coordinada de almacenamiento
+
+Además del self-healing remoto, el watchdog evalúa headroom del filesystem CI antes de registrar el resto de la salud:
+
+```env
+STORAGE_RECOVERY_COOLDOWN_SECONDS=900
+```
+
+- si se alcanza presión agresiva o se compromete `CI_STORAGE_MIN_FREE_GIB`, solicita un único `recover-storage.sh --pressure` por ciclo;
+- si el uso está en emergencia y hay listeners localmente degradados/restarting, eleva el intento a `--emergency`;
+- el coordinator toma el lock global y los leases existentes; el watchdog no ejecuta prunes directamente;
+- un resultado insuficiente queda persistido y no genera reinicios repetidos durante el cooldown;
+- si un listener conserva su marker de pausa, el self-healing remoto no lo reinicia;
+- después de una recuperación local exitosa, cuando `GITHUB_MONITOR_TOKEN` está configurado, el mismo ciclo comprueba que los runners afectados vuelvan a `online`; si siguen offline quedan en estado de verificación pendiente, no en un nuevo restart automático.
+
+La recuperación de emergencia exitosa y la insuficiente/fallida generan mensajes diferenciados. El journal del coordinator conserva snapshots before/after de uso, bytes libres/reserva, tamaño físico de la imagen sparse y `docker system df` de cada DinD.
+
 ## Telemetría de almacenamiento
 
 Cada ejecución del watchdog registra una línea sin secretos con:
