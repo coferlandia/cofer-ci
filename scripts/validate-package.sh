@@ -23,7 +23,9 @@ for executable in \
   scripts/cleanup-guards.sh \
   scripts/compare-heavy-runners.sh \
   scripts/loop-maintenance.sh \
-  scripts/storage-policy.sh; do
+  scripts/recover-storage.sh \
+  scripts/storage-policy.sh \
+  scripts/storage-recovery.sh; do
   if [[ -x "$executable" ]]; then
     ok "Modo ejecutable: $executable"
   else
@@ -60,7 +62,7 @@ for service in runner-01 runner-02 runner-03 runner-04 docker-ci-01 docker-ci-02
   grep -q "^  ${service}:" compose.yml && ok "Servicio ${service}" || fail "Servicio ${service}"
 done
 
-for setting in RUNNER_OFFLINE_CHECKS_BEFORE_RESTART RUNNER_RESTART_COOLDOWN_SECONDS; do
+for setting in RUNNER_OFFLINE_CHECKS_BEFORE_RESTART RUNNER_RESTART_COOLDOWN_SECONDS STORAGE_RECOVERY_COOLDOWN_SECONDS; do
   grep -q "^${setting}=" monitoring.env.example && \
     ok "Configuración watchdog ${setting}" || \
     fail "Configuración watchdog ${setting}"
@@ -86,8 +88,119 @@ else
 fi
 
 
-grep -q '^CI_STORAGE_SIZE=80G$' .env.example &&
+grep -q '^CI_STORAGE_SIZE=80G
+for hook in hooks/pre-job.sh hooks/post-job.sh; do
+  grep -q 'source "/opt/runner-hooks/cache-pressure.sh"' "$hook" &&
+    ok "$hook usa protección de cache por presión" ||
+    fail "$hook debe cargar cache-pressure.sh"
+done
+
+grep -q 'RUNNER_CACHE_PRESSURE_PERCENT' compose.yml &&
+  grep -q 'RUNNER_CACHE_EMERGENCY_PERCENT' compose.yml &&
+  ok "Compose expone umbrales de presión de cache" ||
+  fail "Compose debe exponer los umbrales de presión de cache"
+
+for test_script in tests/*.sh; do
+  case "$test_script" in
+    *-integration.sh)
+      printf 'SKIP  Integration test (CI step): %s\n' "$test_script"
+      continue
+      ;;
+  esac
+
+  if bash "$test_script"; then
+    ok "Test $test_script"
+  else
+    fail "Test $test_script"
+  fi
+done
+
+if ! command -v python3 >/dev/null 2>&1; then
+  fail "Python 3 es requerido para validar Coferlandia Skills y Archivist"
+else
+  if python3 .agents/vendor/vendor_manifest.py check \
+      --root . \
+      --manifest .agents/vendor/coferlandia-vendor-manifest.json \
+      --provenance .agents/vendor/coferlandia-vendor-provenance.json; then
+    ok "Integridad Coferlandia Skills"
+  else
+    fail "Integridad Coferlandia Skills"
+  fi
+
+  if python3 .agents/skills/project-documentation-archivist/scripts/validate_catalog.py \
+      --project-root . \
+      --require-github-native; then
+    ok "Catálogo Archivist"
+  else
+    fail "Catálogo Archivist"
+  fi
+fi
+
+if (( failures > 0 )); then
+  printf '\nValidación fallida: %s problema(s).\n' "$failures" >&2
+  exit 1
+fi
+
+printf '\nPaquete validado.\n'
+ .env.example &&
   ok "Baseline de almacenamiento CI 80G" || fail "CI_STORAGE_SIZE debe ser 80G"
+
+grep -q '^CI_STORAGE_MIN_FREE_GIB=16
+for hook in hooks/pre-job.sh hooks/post-job.sh; do
+  grep -q 'source "/opt/runner-hooks/cache-pressure.sh"' "$hook" &&
+    ok "$hook usa protección de cache por presión" ||
+    fail "$hook debe cargar cache-pressure.sh"
+done
+
+grep -q 'RUNNER_CACHE_PRESSURE_PERCENT' compose.yml &&
+  grep -q 'RUNNER_CACHE_EMERGENCY_PERCENT' compose.yml &&
+  ok "Compose expone umbrales de presión de cache" ||
+  fail "Compose debe exponer los umbrales de presión de cache"
+
+for test_script in tests/*.sh; do
+  case "$test_script" in
+    *-integration.sh)
+      printf 'SKIP  Integration test (CI step): %s\n' "$test_script"
+      continue
+      ;;
+  esac
+
+  if bash "$test_script"; then
+    ok "Test $test_script"
+  else
+    fail "Test $test_script"
+  fi
+done
+
+if ! command -v python3 >/dev/null 2>&1; then
+  fail "Python 3 es requerido para validar Coferlandia Skills y Archivist"
+else
+  if python3 .agents/vendor/vendor_manifest.py check \
+      --root . \
+      --manifest .agents/vendor/coferlandia-vendor-manifest.json \
+      --provenance .agents/vendor/coferlandia-vendor-provenance.json; then
+    ok "Integridad Coferlandia Skills"
+  else
+    fail "Integridad Coferlandia Skills"
+  fi
+
+  if python3 .agents/skills/project-documentation-archivist/scripts/validate_catalog.py \
+      --project-root . \
+      --require-github-native; then
+    ok "Catálogo Archivist"
+  else
+    fail "Catálogo Archivist"
+  fi
+fi
+
+if (( failures > 0 )); then
+  printf '\nValidación fallida: %s problema(s).\n' "$failures" >&2
+  exit 1
+fi
+
+printf '\nPaquete validado.\n'
+ .env.example &&
+  ok "Reserva global CI 16 GiB" || fail "CI_STORAGE_MIN_FREE_GIB debe ser 16"
 
 for hook in hooks/pre-job.sh hooks/post-job.sh; do
   grep -q 'source "/opt/runner-hooks/cache-pressure.sh"' "$hook" &&
