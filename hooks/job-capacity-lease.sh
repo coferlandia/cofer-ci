@@ -41,16 +41,30 @@ _capacity_lease_holder() {
   printf '%s\n' "$$" > "$tmp"
   mv -f -- "$tmp" "$state_file"
 
+  child_pid=""
+  terminating=false
+
+  terminate_capacity_holder() {
+    terminating=true
+    if [[ -n "$child_pid" ]]; then
+      kill -TERM "$child_pid" 2>/dev/null || true
+    fi
+  }
+
   cleanup_capacity_holder() {
     rm -f -- "$state_file" "$tmp"
     flock -u "$fd" || true
     exec {fd}>&-
-    exit 0
   }
-  trap cleanup_capacity_holder TERM INT HUP EXIT
 
-  while :; do
-    sleep 60
+  trap terminate_capacity_holder TERM INT HUP
+  trap cleanup_capacity_holder EXIT
+
+  while [[ "$terminating" == false ]]; do
+    sleep 86400 &
+    child_pid=$!
+    wait "$child_pid" 2>/dev/null || true
+    child_pid=""
   done
 }
 
@@ -108,6 +122,7 @@ stop_job_capacity_lease() {
 
   if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
     kill -TERM "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
     for _ in $(seq 1 100); do
       kill -0 "$pid" 2>/dev/null || break
       sleep 0.05
