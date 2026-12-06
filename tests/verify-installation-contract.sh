@@ -27,6 +27,12 @@ grep -Fq 'compose exec -T "$runner" test -x /opt/runner-hooks/pre-job.sh' "$TARG
   fail "heavy runner live verification must prove pre-job hook exists and is executable"
 grep -Fq 'compose exec -T "$runner" test -x /opt/runner-hooks/post-job.sh' "$TARGET" ||
   fail "heavy runner live verification must prove post-job hook exists and is executable"
+grep -Fq 'test -r "$CI_STORAGE_ROOT/coordination/heavy-jobs.lock"' "$TARGET" ||
+  fail "live verification must prove host-wide heavy-job lock exists"
+grep -Fq 'compose exec -T "$runner" test -r /ci-coordination/heavy-jobs.lock' "$TARGET" ||
+  fail "heavy runner live verification must prove capacity lock is mounted"
+grep -Fq 'compose exec -T "$runner" test -x /opt/runner-hooks/job-capacity-lease.sh' "$TARGET" ||
+  fail "heavy runner live verification must prove capacity lease hook exists"
 grep -Fq 'compose exec -T "$gate_runner" test -x /opt/runner-hooks/pre-job.sh' "$TARGET" ||
   fail "Gate live verification must prove pre-job hook exists and is executable"
 grep -Fq 'compose exec -T "$gate_runner" test -x /opt/runner-hooks/post-job.sh' "$TARGET" ||
