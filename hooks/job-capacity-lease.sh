@@ -4,11 +4,12 @@
 # exclusively so a heavyweight image build cannot overlap another heavy job.
 # shellcheck shell=bash
 
+readonly CANONICAL_TRUSTED_BUILD_WORKFLOW_REF='coferlandia/flow/.github/workflows/trusted-sim-image-build.yml@refs/heads/main'
+
 capacity_lease_mode() {
-  local trusted="${TRUSTED_BUILD_WORKFLOW_REF:-}"
   local current="${GITHUB_WORKFLOW_REF:-}"
 
-  if [[ -n "$trusted" && "$current" == "$trusted" ]]; then
+  if [[ "$current" == "$CANONICAL_TRUSTED_BUILD_WORKFLOW_REF" ]]; then
     printf 'exclusive\n'
   else
     printf 'shared\n'
