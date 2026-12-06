@@ -121,7 +121,7 @@ services:
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/work-01:/opt/actions-runner/_work
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/cache-01:/cache
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/certs-01/client:/certs/client:ro
-      - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/coordination:/ci-coordination
+      - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/coordination:/ci-coordination:ro
       - ./hooks:/opt/runner-hooks:ro
     networks: [ci-network-01]
 
@@ -172,7 +172,7 @@ services:
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/work-02:/opt/actions-runner/_work
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/cache-02:/cache
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/certs-02/client:/certs/client:ro
-      - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/coordination:/ci-coordination
+      - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/coordination:/ci-coordination:ro
       - ./hooks:/opt/runner-hooks:ro
     networks: [ci-network-02]
 
@@ -223,7 +223,7 @@ services:
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/work-03:/opt/actions-runner/_work
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/cache-03:/cache
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/certs-03/client:/certs/client:ro
-      - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/coordination:/ci-coordination
+      - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/coordination:/ci-coordination:ro
       - ./hooks:/opt/runner-hooks:ro
     networks: [ci-network-03]
 
