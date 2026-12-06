@@ -45,12 +45,28 @@ grep -Fq 'start_job_capacity_lease' "$ROOT/hooks/pre-job.sh" ||
   fail "pre-job does not start whole-job capacity lease"
 grep -Fq 'stop_job_capacity_lease' "$ROOT/hooks/post-job.sh" ||
   fail "post-job does not release whole-job capacity lease"
-grep -Fq '/ci-coordination:/ci-coordination' "$ROOT/compose.yml" ||
-  fail "heavy runners do not share the coordination mount"
+for service in runner-01 runner-02 runner-03; do
+  block="$(awk -v svc="$service" '
+    $0 == "  " svc ":" {flag=1; next}
+    /^  [a-zA-Z0-9_-]+:/ {if (flag) exit}
+    flag
+  ' "$ROOT/compose.yml")"
+  grep -Fq '/ci-coordination:/ci-coordination' <<<"$block" ||
+    fail "$service does not mount shared capacity coordination"
+  grep -Fq 'TRUSTED_BUILD_WORKFLOW_REF:' <<<"$block" ||
+    fail "$service does not receive trusted workflow identity"
+  grep -Fq 'RUNNER_CAPACITY_LEASE_WAIT_SECONDS:' <<<"$block" ||
+    fail "$service does not receive capacity lease timeout"
+done
 if awk '/^  runner-04:/{flag=1;next}/^  [a-zA-Z0-9_-]+:/{if(flag) exit}flag' "$ROOT/compose.yml" | grep -q '/ci-coordination'; then
   fail "Gate runner must not join heavy-job capacity lease"
 fi
-pass "Compose exposes capacity coordination only to heavy runners"
+pass "Compose exposes capacity coordination only to every heavy runner"
+
+if grep -Fq 'if ! start_job_capacity_lease' "$ROOT/hooks/pre-job.sh"; then
+  fail "pre-job must preserve the original capacity lease failure code"
+fi
+pass "pre-job preserves capacity lease failure status"
 
 grep -Fq 'TRUSTED_BUILD_WORKFLOW_REF=' "$ROOT/.env.example" ||
   fail "trusted workflow identity is not documented in environment baseline"
