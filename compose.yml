@@ -113,11 +113,16 @@ services:
       RUNNER_CACHE_PRESSURE_PERCENT: ${RUNNER_CACHE_PRESSURE_PERCENT:-78}
       RUNNER_CACHE_EMERGENCY_PERCENT: ${RUNNER_CACHE_EMERGENCY_PERCENT:-88}
       RUNNER_CLEANUP_LEASE_WAIT_SECONDS: ${RUNNER_CLEANUP_LEASE_WAIT_SECONDS:-120}
+      TRUSTED_BUILD_WORKFLOW_REF: ${TRUSTED_BUILD_WORKFLOW_REF:-coferlandia/flow/.github/workflows/trusted-sim-image-build.yml@refs/heads/main}
+      RUNNER_CAPACITY_LEASE_WAIT_SECONDS: ${RUNNER_CAPACITY_LEASE_WAIT_SECONDS:-7200}
+      RUNNER_CAPACITY_LOCK_FILE: /ci-coordination/heavy-jobs.lock
+      RUNNER_CAPACITY_STATE_FILE: /cache/.capacity-lease.pid
     volumes:
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/runner-01:/opt/actions-runner
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/work-01:/opt/actions-runner/_work
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/cache-01:/cache
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/certs-01/client:/certs/client:ro
+      - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/coordination:/ci-coordination
       - ./hooks:/opt/runner-hooks:ro
     networks: [ci-network-01]
 
@@ -160,11 +165,16 @@ services:
       RUNNER_CACHE_PRESSURE_PERCENT: ${RUNNER_CACHE_PRESSURE_PERCENT:-78}
       RUNNER_CACHE_EMERGENCY_PERCENT: ${RUNNER_CACHE_EMERGENCY_PERCENT:-88}
       RUNNER_CLEANUP_LEASE_WAIT_SECONDS: ${RUNNER_CLEANUP_LEASE_WAIT_SECONDS:-120}
+      TRUSTED_BUILD_WORKFLOW_REF: ${TRUSTED_BUILD_WORKFLOW_REF:-coferlandia/flow/.github/workflows/trusted-sim-image-build.yml@refs/heads/main}
+      RUNNER_CAPACITY_LEASE_WAIT_SECONDS: ${RUNNER_CAPACITY_LEASE_WAIT_SECONDS:-7200}
+      RUNNER_CAPACITY_LOCK_FILE: /ci-coordination/heavy-jobs.lock
+      RUNNER_CAPACITY_STATE_FILE: /cache/.capacity-lease.pid
     volumes:
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/runner-02:/opt/actions-runner
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/work-02:/opt/actions-runner/_work
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/cache-02:/cache
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/certs-02/client:/certs/client:ro
+      - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/coordination:/ci-coordination
       - ./hooks:/opt/runner-hooks:ro
     networks: [ci-network-02]
 
@@ -207,11 +217,16 @@ services:
       RUNNER_CACHE_PRESSURE_PERCENT: ${RUNNER_CACHE_PRESSURE_PERCENT:-78}
       RUNNER_CACHE_EMERGENCY_PERCENT: ${RUNNER_CACHE_EMERGENCY_PERCENT:-88}
       RUNNER_CLEANUP_LEASE_WAIT_SECONDS: ${RUNNER_CLEANUP_LEASE_WAIT_SECONDS:-120}
+      TRUSTED_BUILD_WORKFLOW_REF: ${TRUSTED_BUILD_WORKFLOW_REF:-coferlandia/flow/.github/workflows/trusted-sim-image-build.yml@refs/heads/main}
+      RUNNER_CAPACITY_LEASE_WAIT_SECONDS: ${RUNNER_CAPACITY_LEASE_WAIT_SECONDS:-7200}
+      RUNNER_CAPACITY_LOCK_FILE: /ci-coordination/heavy-jobs.lock
+      RUNNER_CAPACITY_STATE_FILE: /cache/.capacity-lease.pid
     volumes:
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/runner-03:/opt/actions-runner
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/work-03:/opt/actions-runner/_work
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/cache-03:/cache
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/certs-03/client:/certs/client:ro
+      - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/coordination:/ci-coordination
       - ./hooks:/opt/runner-hooks:ro
     networks: [ci-network-03]
 
