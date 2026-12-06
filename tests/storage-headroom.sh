@@ -23,10 +23,12 @@ reserve="$(storage_reserve_bytes)"
   fail "global reserve did not resolve to 16 GiB"
 
 storage_reserve_breached && fail "healthy headroom was classified as pressure"
+storage_reserve_satisfied || fail "healthy headroom could not be proven"
 pass "global reserve accepts sufficient free space"
 
 MOCK_FREE_BYTES=$((15 * 1024 * 1024 * 1024))
 storage_reserve_breached || fail "reserve breach was not detected"
+storage_reserve_satisfied && fail "low headroom was incorrectly proven sufficient"
 pass "global reserve detects low headroom before ENOSPC"
 
 PACKAGE_CACHE_MAX_GIB_PER_RUNNER=100
