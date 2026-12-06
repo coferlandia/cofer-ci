@@ -274,6 +274,7 @@ storage_recovery_main() {
   export CLEANUP_DRY_RUN
 
   load_env
+  load_monitor_env
   for command in docker mountpoint findmnt losetup flock readlink df du date sleep; do
     require_command "$command"
   done
