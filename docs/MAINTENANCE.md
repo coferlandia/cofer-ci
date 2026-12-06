@@ -12,7 +12,9 @@ docker compose logs --tail=200 runner-01 runner-02 runner-03 runner-04
 
 ## Contrato de seguridad
 
-La limpieza distingue tres estados de runner: `idle`, `busy` y `unknown`. Sólo `idle` autoriza borrados. Un error al consultar Docker, un contenedor ausente o cualquier estado ambiguo se trata como `unknown` y el ciclo se omite.
+La limpieza normal distingue tres estados de runner: `idle`, `busy` y `unknown`. Sólo `idle` autoriza borrados. Un error al consultar Docker, un contenedor ausente o cualquier estado ambiguo se trata como `unknown` y el ciclo se omite.
+
+La recuperación de emergencia no cambia esa semántica ni convierte `unknown` en `idle`. Cuando el filesystem verificado ya está en `DISK_EMERGENCY_PERCENT` y un listener está localmente `restarting`/unhealthy, usa evidencia host-side independiente: estado del contenedor, `docker top` para descartar `Runner.Worker` y contenedores activos del DinD aislado. Si no puede probar `job_state=safe`, sólo puede podar imágenes/build cache que Docker confirme no referenciados; workspace, caches del runner y listener quedan intactos. Cuando prueba `safe`, pausa el listener, vuelve a validar DinD ya sin carrera de asignación y recién entonces habilita reclaim destructivo de datos regenerables.
 
 El host y los hooks pre/post-job comparten un lock por runner en `cache-XX/.cleanup.lock`. El cleanup del host toma el lease sin esperar; el pre-job puede esperar hasta `RUNNER_CLEANUP_LEASE_WAIT_SECONDS` (120 s por defecto). Esto evita que GitHub inicie un checkout mientras el host está eliminando datos regenerables.
 
@@ -72,6 +74,14 @@ BUILDKIT_CACHE_KEEP=6GB
 
 Los valores son objetivos de mantenimiento bajo presión, no capacidad máxima de un workflow.
 
+## Reserva global y admisión
+
+```env
+CI_STORAGE_MIN_FREE_GIB=16
+```
+
+La reserva es un invariante global, no la suma de los budgets individuales. El pre-job de los runners pesados limpia residuos, puede reclamar imágenes/build cache no referenciados y, si todavía hay menos de 16 GiB libres, falla antes de iniciar los pasos del workflow. El watchdog ejecuta el mismo reclaim host-side con serialización global. El Gate no aplica este bloqueo de admisión porque no inicia workloads DinD pesados.
+
 ## Umbrales de presión
 
 ```env
@@ -84,13 +94,26 @@ RUNNER_CACHE_EMERGENCY_PERCENT=88
 ```
 
 - 75%: advertencia y activación de soft budgets para runners idle.
-- 82%: reclaim agresivo de workspace/cache/DinD de runners idle, independientemente de los soft budgets.
+- 82% o reserva global comprometida: reclaim agresivo de estado regenerable de runners idle; imágenes no referenciadas y build cache reciente dejan de preservarse como warm cache.
 - 90%: después de reclaim, un listener pesado idle puede pausarse para proteger la VM.
 - 70%: recuperación automática de listeners pausados por disco.
 - 78%: hooks pre/post-job pueden purgar npm/pip/nuget.
 - 88%: hooks pueden purgar también `toolcache`.
 
 Un job activo no se interrumpe automáticamente.
+
+## Coordinator de recuperación
+
+El watchdog puede invocar:
+
+```bash
+sudo ./scripts/recover-storage.sh --pressure
+sudo ./scripts/recover-storage.sh --emergency
+```
+
+`--pressure` conserva el contrato normal `idle/busy/unknown` y recupera headroom global. `--emergency` sólo se habilita con presión >= `DISK_EMERGENCY_PERCENT` y listeners degradados; aplica la prueba independiente descrita arriba. Ambos modos toman `.cleanup.lock` y luego los leases por runner.
+
+Un listener pausado por emergencia conserva un marker `.<runner>-paused-disk`. Sólo se vuelve a habilitar cuando el uso baja a `DISK_RECOVERY_PERCENT` o menos, la reserva global vuelve a cumplirse y el contenedor alcanza health `healthy`. Si el reclaim es insuficiente, el coordinator devuelve un estado distinto y deja el marker en lugar de entrar en un restart loop.
 
 ## Recuperación física del loopback
 
