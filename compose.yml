@@ -119,11 +119,15 @@ services:
       DISK_AGGRESSIVE_PERCENT: ${DISK_AGGRESSIVE_PERCENT:-82}
       BUILDKIT_CACHE_EMERGENCY_KEEP: ${BUILDKIT_CACHE_EMERGENCY_KEEP:-1GB}
       RUNNER_CLEANUP_LEASE_WAIT_SECONDS: ${RUNNER_CLEANUP_LEASE_WAIT_SECONDS:-120}
+      RUNNER_CAPACITY_LEASE_WAIT_SECONDS: ${RUNNER_CAPACITY_LEASE_WAIT_SECONDS:-7200}
+      RUNNER_CAPACITY_LOCK_FILE: /ci-coordination/heavy-jobs.lock
+      RUNNER_CAPACITY_STATE_FILE: /cache/.capacity-lease.pid
     volumes:
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/runner-01:/opt/actions-runner
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/work-01:/opt/actions-runner/_work
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/cache-01:/cache
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/certs-01/client:/certs/client:ro
+      - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/coordination:/ci-coordination:ro
       - ./hooks:/opt/runner-hooks:ro
     networks: [ci-network-01]
 
@@ -169,11 +173,15 @@ services:
       DISK_AGGRESSIVE_PERCENT: ${DISK_AGGRESSIVE_PERCENT:-82}
       BUILDKIT_CACHE_EMERGENCY_KEEP: ${BUILDKIT_CACHE_EMERGENCY_KEEP:-1GB}
       RUNNER_CLEANUP_LEASE_WAIT_SECONDS: ${RUNNER_CLEANUP_LEASE_WAIT_SECONDS:-120}
+      RUNNER_CAPACITY_LEASE_WAIT_SECONDS: ${RUNNER_CAPACITY_LEASE_WAIT_SECONDS:-7200}
+      RUNNER_CAPACITY_LOCK_FILE: /ci-coordination/heavy-jobs.lock
+      RUNNER_CAPACITY_STATE_FILE: /cache/.capacity-lease.pid
     volumes:
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/runner-02:/opt/actions-runner
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/work-02:/opt/actions-runner/_work
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/cache-02:/cache
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/certs-02/client:/certs/client:ro
+      - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/coordination:/ci-coordination:ro
       - ./hooks:/opt/runner-hooks:ro
     networks: [ci-network-02]
 
@@ -219,11 +227,15 @@ services:
       DISK_AGGRESSIVE_PERCENT: ${DISK_AGGRESSIVE_PERCENT:-82}
       BUILDKIT_CACHE_EMERGENCY_KEEP: ${BUILDKIT_CACHE_EMERGENCY_KEEP:-1GB}
       RUNNER_CLEANUP_LEASE_WAIT_SECONDS: ${RUNNER_CLEANUP_LEASE_WAIT_SECONDS:-120}
+      RUNNER_CAPACITY_LEASE_WAIT_SECONDS: ${RUNNER_CAPACITY_LEASE_WAIT_SECONDS:-7200}
+      RUNNER_CAPACITY_LOCK_FILE: /ci-coordination/heavy-jobs.lock
+      RUNNER_CAPACITY_STATE_FILE: /cache/.capacity-lease.pid
     volumes:
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/runner-03:/opt/actions-runner
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/work-03:/opt/actions-runner/_work
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/cache-03:/cache
       - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/certs-03/client:/certs/client:ro
+      - ${CI_STORAGE_ROOT:-/srv/coferlandia-ci}/coordination:/ci-coordination:ro
       - ./hooks:/opt/runner-hooks:ro
     networks: [ci-network-03]
 
