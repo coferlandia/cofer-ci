@@ -39,6 +39,14 @@ trap 'stop_job_capacity_lease >/dev/null 2>&1 || true; rm -rf "$TMP"' EXIT
 RUNNER_CAPACITY_LOCK_FILE="$TMP/heavy-jobs.lock"
 RUNNER_CAPACITY_STATE_FILE="$TMP/state"
 RUNNER_CAPACITY_LEASE_WAIT_SECONDS=2
+
+set +e
+start_job_capacity_lease
+rc=$?
+set -e
+[[ "$rc" -eq 73 ]] || fail "missing host-owned capacity lock returned $rc instead of 73"
+: > "$RUNNER_CAPACITY_LOCK_FILE"
+pass "capacity lease refuses to manufacture its coordination lock"
 TRUSTED_BUILD_WORKFLOW_REF='coferlandia/flow/.github/workflows/trusted-sim-image-build.yml@refs/heads/main'
 
 GITHUB_WORKFLOW_REF='coferlandia/flow/.github/workflows/ordinary.yml@refs/heads/main'
@@ -82,8 +90,8 @@ for service in runner-01 runner-02 runner-03; do
     /^  [a-zA-Z0-9_-]+:/ {if (flag) exit}
     flag
   ' "$ROOT/compose.yml")"
-  grep -Fq '/coordination:/ci-coordination' <<<"$block" ||
-    fail "$service does not mount shared capacity coordination"
+  grep -Fq '/coordination:/ci-coordination:ro' <<<"$block" ||
+    fail "$service does not mount shared capacity coordination read-only"
   if grep -Fq 'TRUSTED_BUILD_WORKFLOW_REF:' <<<"$block"; then
     fail "$service must not receive trusted workflow authority through environment"
   fi
@@ -105,6 +113,8 @@ if grep -Fq 'TRUSTED_BUILD_WORKFLOW_REF=' "$ROOT/.env.example"; then
 fi
 grep -Fq "CANONICAL_TRUSTED_BUILD_WORKFLOW_REF=" "$LEASE" ||
   fail "trusted workflow authority is not product-owned"
+grep -Fq '[[ -r "$lock_file" ]] || return 73' "$LEASE" ||
+  fail "capacity lease must require a pre-created readable host lock"
 grep -Fq 'RUNNER_CAPACITY_LEASE_WAIT_SECONDS=' "$ROOT/.env.example" ||
   fail "capacity lease wait is not configurable"
 grep -Fq 'profile-trusted-build-capacity.sh' "$ROOT/docs/MAINTENANCE.md" ||
