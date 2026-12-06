@@ -20,9 +20,10 @@ recovery_usage_requires_pressure() {
 }
 
 recovery_pressure_satisfied() {
-  local usage
+  local usage aggressive="${DISK_AGGRESSIVE_PERCENT:-82}"
   usage="$(storage_usage_percent)"
-  ! recovery_usage_requires_pressure "$usage"
+  [[ "$usage" =~ ^[0-9]+$ && "$aggressive" =~ ^[0-9]+$ ]] || return 1
+  (( usage < aggressive )) && storage_reserve_satisfied
 }
 
 recovery_log_snapshot() {
@@ -210,8 +211,8 @@ run_emergency_recovery_locked() {
     warn "Emergency reclaim insuficiente: uso=${usage}% > recovery=${DISK_RECOVERY_PERCENT:-70}%"
     return 76
   fi
-  if storage_reserve_breached; then
-    warn "Emergency reclaim insuficiente: la reserva global sigue comprometida"
+  if ! storage_reserve_satisfied; then
+    warn "Emergency reclaim insuficiente: no se pudo probar la reserva global recuperada"
     return 76
   fi
   if (( EMERGENCY_UNSAFE_COUNT > 0 )); then
