@@ -67,6 +67,12 @@ storage_emergency_recovery_eligible runner-01 89 &&
   fail "degraded listener below emergency threshold was accepted"
 pass "arbitrary unknown/degraded state outside emergency remains blocked"
 
+MOCK_LISTENER_STATE=exited
+storage_emergency_recovery_eligible runner-01 100 &&
+  fail "intentionally stopped listener was treated as emergency-degraded"
+pass "stopped listener is not auto-recovered as an ENOSPC restart-loop"
+
+MOCK_LISTENER_STATE=restarting
 storage_emergency_recovery_eligible runner-01 90 ||
   fail "restart-loop listener at emergency pressure was not eligible"
 [[ "$(runner_emergency_job_state runner-01)" == safe ]] ||
@@ -143,7 +149,7 @@ grep -q '^clear:01$' "$ACTION_LOG" ||
 pass "safe emergency pauses, revalidates and reclaims regenerable runner state"
 
 storage_usage_percent() { printf '69\n'; }
-storage_reserve_breached() { return 1; }
+storage_reserve_satisfied() { return 0; }
 wait_runner_healthy() { return 0; }
 compose() {
   if [[ "${1:-}" == "up" || "${1:-}" == "stop" ]]; then
