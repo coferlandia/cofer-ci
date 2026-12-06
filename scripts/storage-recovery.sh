@@ -86,7 +86,7 @@ runner_listener_degraded() {
   [[ "$restarts" =~ ^[0-9]+$ ]] || restarts=0
 
   case "$state" in
-    restarting|exited|dead)
+    restarting|dead)
       return 0
       ;;
     running)
