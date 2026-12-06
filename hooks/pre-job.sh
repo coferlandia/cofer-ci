@@ -37,8 +37,9 @@ pre_job_main() {
 
 capacity_started=false
 if [[ -n "${DOCKER_HOST:-}" ]]; then
-  if ! start_job_capacity_lease; then
-    rc=$?
+  start_job_capacity_lease
+  rc=$?
+  if [[ "$rc" -ne 0 ]]; then
     log "ERROR: no se obtuvo el lease global de capacidad (rc=$rc)"
     exit "$rc"
   fi
