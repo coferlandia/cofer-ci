@@ -20,7 +20,7 @@ Nunca se borran automáticamente `runner-XX`, `.runner`, `.credentials*`, certif
 
 ### Lease host-wide para trusted build
 
-Los heavy runners comparten `/srv/coferlandia-ci/coordination/heavy-jobs.lock`.
+Los heavy runners comparten `/srv/coferlandia-ci/coordination/heavy-jobs.lock`, precreado por el host y montado read-only dentro de cada listener pesado.
 Los jobs ordinarios mantienen un lock compartido durante toda su ejecución; el workflow
 confiable cuya identidad exacta está versionada en `hooks/job-capacity-lease.sh` mantiene
 un lock exclusivo. La autoridad no puede redefinirse desde el environment de un job.
