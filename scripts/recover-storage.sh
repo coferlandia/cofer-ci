@@ -86,11 +86,33 @@ pressure_reclaim_runner_locked() {
     storage_recovery_prune_dind "$dind" || true
   fi
 
+  # El lease impide que el pre-job avance, pero GitHub puede haber creado
+  # Runner.Worker mientras esperaba ese mismo lease. Revalidar después del
+  # prune evita borrar cache/workspace usando una observación idle obsoleta.
+  activity="$(runner_activity "$service")"
+  if [[ "$activity" != idle ]]; then
+    log "${service}: actividad cambió a ${activity} durante pressure reclaim; cache/workspace preservados"
+    return 0
+  fi
+
   recovery_clear_regenerable_caches "$index" false || true
 
   if storage_reserve_breached; then
+    activity="$(runner_activity "$service")"
+    if [[ "$activity" != idle ]]; then
+      log "${service}: actividad cambió a ${activity} antes del reclaim completo; toolcache/workspace preservados"
+      return 0
+    fi
+
     log "${service}: la reserva global sigue comprometida; reclaim completo de estado regenerable idle"
     recovery_clear_regenerable_caches "$index" true || true
+
+    activity="$(runner_activity "$service")"
+    if [[ "$activity" != idle ]]; then
+      log "${service}: actividad cambió a ${activity} antes del workspace reclaim; workspace preservado"
+      return 0
+    fi
+
     if [[ -d "${CI_STORAGE_ROOT}/work-${index}" ]]; then
       cleanup_idle_workspaces "${CI_STORAGE_ROOT}/work-${index}" 0 0 true || true
     fi
