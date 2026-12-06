@@ -51,7 +51,7 @@ for service in runner-01 runner-02 runner-03; do
     /^  [a-zA-Z0-9_-]+:/ {if (flag) exit}
     flag
   ' "$ROOT/compose.yml")"
-  grep -Fq '/ci-coordination:/ci-coordination' <<<"$block" ||
+  grep -Fq '/coordination:/ci-coordination' <<<"$block" ||
     fail "$service does not mount shared capacity coordination"
   grep -Fq 'TRUSTED_BUILD_WORKFLOW_REF:' <<<"$block" ||
     fail "$service does not receive trusted workflow identity"
