@@ -48,6 +48,14 @@ storage_reserve_breached() {
   (( free < reserve ))
 }
 
+storage_reserve_satisfied() {
+  local free reserve
+
+  free="$(storage_free_bytes)" || return 1
+  reserve="$(storage_reserve_bytes)" || return 1
+  (( free >= reserve ))
+}
+
 storage_image_physical_bytes() {
   local physical
 
@@ -245,7 +253,7 @@ recover_storage_paused_runner_if_possible() {
 
   usage="$(storage_usage_percent)"
   [[ "$usage" =~ ^[0-9]+$ ]] || return 1
-  if (( usage > ${DISK_RECOVERY_PERCENT:-70} )) || storage_reserve_breached; then
+  if (( usage > ${DISK_RECOVERY_PERCENT:-70} )) || ! storage_reserve_satisfied; then
     return 0
   fi
 
