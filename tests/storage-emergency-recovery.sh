@@ -177,8 +177,7 @@ grep -q 'storage_recovery_prune_dind' "$ROOT/scripts/cleanup.sh" ||
   fail "periodic aggressive cleanup does not reuse recent-image/build-cache reclaim"
 pass "watchdog and cleanup use the serialized storage-recovery path"
 
-grep -q '^STORAGE_RECOVERY_COOLDOWN_SECONDS=900
- "$ROOT/monitoring.env.example" ||
+grep -q "^STORAGE_RECOVERY_COOLDOWN_SECONDS=900$" "$ROOT/monitoring.env.example" ||
   fail "watchdog storage recovery cooldown default missing"
 grep -q 'storage_recovery_last_attempt_at > 0 && elapsed < STORAGE_RECOVERY_COOLDOWN_SECONDS' "$ROOT/scripts/watchdog.sh" ||
   fail "watchdog does not suppress repeated insufficient recovery attempts"
