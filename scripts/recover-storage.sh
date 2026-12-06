@@ -124,12 +124,11 @@ emergency_reclaim_runner_locked() {
     return 0
   fi
 
-  if ! compose stop "$service" >/dev/null 2>&1; then
-    warn "${service}: no se pudo pausar el listener degradado"
+  if ! pause_storage_listener "$service"; then
+    warn "${service}: no se pudo pausar el listener degradado con marker seguro"
     EMERGENCY_UNSAFE_COUNT=$((EMERGENCY_UNSAFE_COUNT + 1))
     return 0
   fi
-  touch "$marker"
 
   state="$(runner_emergency_job_state "$service")"
   if [[ "$state" != safe ]]; then
