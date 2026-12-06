@@ -153,6 +153,211 @@ compose() {
   return 0
 }
 
+touch() {
+  return 1
+}
+if pause_storage_listener runner-01; then
+  fail "listener was stopped even though an ENOSPC-safe pause marker could not be reserved"
+fi
+! grep -q '^stop:runner-01grep -q '^prune:docker-ci-01$' "$ACTION_LOG" ||
+  fail "busy emergency did not allow Docker-safe reclaim"
+! grep -q '^clear:01$' "$ACTION_LOG" ||
+  fail "busy emergency cleared runner data"
+! grep -q '^stop:runner-01$' "$ACTION_LOG" ||
+  fail "busy emergency stopped the listener"
+pass "busy emergency only reclaims Docker-safe unreferenced state"
+
+: > "$ACTION_LOG"
+MOCK_JOB_STATE=unknown
+emergency_reclaim_runner_locked runner-01 01
+grep -q '^prune:docker-ci-01$' "$ACTION_LOG" ||
+  fail "unknown emergency did not run safe DinD reclaim"
+! grep -q '^clear:01$' "$ACTION_LOG" ||
+  fail "unknown emergency cleared runner data"
+pass "unknown emergency preserves workspace/cache while allowing Docker-safe reclaim"
+
+: > "$ACTION_LOG"
+MOCK_JOB_STATE=safe
+emergency_reclaim_runner_locked runner-01 01
+grep -q '^stop:runner-01$' "$ACTION_LOG" ||
+  fail "safe emergency did not pause listener before destructive reclaim"
+grep -q '^clear:01$' "$ACTION_LOG" ||
+  fail "safe emergency did not reclaim regenerable runner data"
+[[ -f "$(storage_pause_marker runner-01)" ]] ||
+  fail "safe emergency did not leave a recovery marker"
+pass "safe emergency pauses, revalidates and reclaims regenerable runner state"
+
+: > "$ACTION_LOG"
+ACTIVITY_COUNT_FILE="$TMP_ROOT/activity-count"
+printf '0\n' > "$ACTIVITY_COUNT_FILE"
+runner_activity() {
+  local count
+  count="$(cat "$ACTIVITY_COUNT_FILE")"
+  count=$((count + 1))
+  printf '%s\n' "$count" > "$ACTIVITY_COUNT_FILE"
+  if (( count == 1 )); then
+    printf 'idle\n'
+  else
+    printf 'busy\n'
+  fi
+}
+recovery_clear_regenerable_caches() {
+  printf 'cache:%s:%s\n' "$1" "${2:-false}" >> "$ACTION_LOG"
+}
+storage_reserve_breached() {
+  return 0
+}
+pressure_reclaim_runner_locked runner-01
+grep -q '^prune:docker-ci-01storage_reserve_satisfied() { return 0; }
+wait_runner_healthy() { return 0; }
+compose() {
+  if [[ "${1:-}" == "up" || "${1:-}" == "stop" ]]; then
+    return 0
+  fi
+  return 0
+}
+recover_storage_paused_runner_if_possible runner-01 ||
+  fail "recovered listener was rejected"
+[[ ! -f "$(storage_pause_marker runner-01)" ]] ||
+  fail "healthy recovered listener kept its pause marker"
+pass "recovery below DISK_RECOVERY_PERCENT re-enables only a marked listener after health"
+
+watchdog_calls="$(
+  grep -Fc '"${SCRIPT_DIR}/recover-storage.sh" "--${mode}"' "$ROOT/scripts/watchdog.sh" || true
+)"
+[[ "$watchdog_calls" -eq 1 ]] ||
+  fail "watchdog must invoke the storage coordinator exactly once per cycle (found $watchdog_calls)"
+grep -q 'with_cleanup_lock run_emergency_recovery_locked' "$ROOT/scripts/recover-storage.sh" ||
+  fail "emergency coordinator does not reuse the global cleanup lock"
+grep -q 'storage_recovery_prune_dind' "$ROOT/scripts/cleanup.sh" ||
+  fail "periodic aggressive cleanup does not reuse recent-image/build-cache reclaim"
+pass "watchdog and cleanup use the serialized storage-recovery path"
+
+grep -q "^STORAGE_RECOVERY_COOLDOWN_SECONDS=900$" "$ROOT/monitoring.env.example" ||
+  fail "watchdog storage recovery cooldown default missing"
+grep -q 'storage_recovery_last_attempt_at > 0 && elapsed < STORAGE_RECOVERY_COOLDOWN_SECONDS' "$ROOT/scripts/watchdog.sh" ||
+  fail "watchdog does not suppress repeated insufficient recovery attempts"
+grep -q 'offline y ${service} permanece pausado por almacenamiento; no se reinicia' "$ROOT/scripts/watchdog.sh" ||
+  fail "remote self-healing can restart a storage-paused listener"
+pass "insufficient recovery is protected from restart/reclaim storms"
+
+printf '\nstorage emergency recovery tests passed\n'
+ "$ACTION_LOG" ||
+  fail "pause marker failure still stopped the listener"
+unset -f touch
+pass "marker allocation failure leaves the listener untouched"
+
+MOCK_JOB_STATE=busy
+emergency_reclaim_runner_locked runner-01 01
+grep -q '^prune:docker-ci-01$' "$ACTION_LOG" ||
+  fail "busy emergency did not allow Docker-safe reclaim"
+! grep -q '^clear:01$' "$ACTION_LOG" ||
+  fail "busy emergency cleared runner data"
+! grep -q '^stop:runner-01$' "$ACTION_LOG" ||
+  fail "busy emergency stopped the listener"
+pass "busy emergency only reclaims Docker-safe unreferenced state"
+
+: > "$ACTION_LOG"
+MOCK_JOB_STATE=unknown
+emergency_reclaim_runner_locked runner-01 01
+grep -q '^prune:docker-ci-01$' "$ACTION_LOG" ||
+  fail "unknown emergency did not run safe DinD reclaim"
+! grep -q '^clear:01$' "$ACTION_LOG" ||
+  fail "unknown emergency cleared runner data"
+pass "unknown emergency preserves workspace/cache while allowing Docker-safe reclaim"
+
+: > "$ACTION_LOG"
+MOCK_JOB_STATE=safe
+emergency_reclaim_runner_locked runner-01 01
+grep -q '^stop:runner-01$' "$ACTION_LOG" ||
+  fail "safe emergency did not pause listener before destructive reclaim"
+grep -q '^clear:01$' "$ACTION_LOG" ||
+  fail "safe emergency did not reclaim regenerable runner data"
+[[ -f "$(storage_pause_marker runner-01)" ]] ||
+  fail "safe emergency did not leave a recovery marker"
+pass "safe emergency pauses, revalidates and reclaims regenerable runner state"
+
+storage_usage_percent() { printf '69\n'; }
+storage_reserve_satisfied() { return 0; }
+wait_runner_healthy() { return 0; }
+compose() {
+  if [[ "${1:-}" == "up" || "${1:-}" == "stop" ]]; then
+    return 0
+  fi
+  return 0
+}
+recover_storage_paused_runner_if_possible runner-01 ||
+  fail "recovered listener was rejected"
+[[ ! -f "$(storage_pause_marker runner-01)" ]] ||
+  fail "healthy recovered listener kept its pause marker"
+pass "recovery below DISK_RECOVERY_PERCENT re-enables only a marked listener after health"
+
+watchdog_calls="$(
+  grep -Fc '"${SCRIPT_DIR}/recover-storage.sh" "--${mode}"' "$ROOT/scripts/watchdog.sh" || true
+)"
+[[ "$watchdog_calls" -eq 1 ]] ||
+  fail "watchdog must invoke the storage coordinator exactly once per cycle (found $watchdog_calls)"
+grep -q 'with_cleanup_lock run_emergency_recovery_locked' "$ROOT/scripts/recover-storage.sh" ||
+  fail "emergency coordinator does not reuse the global cleanup lock"
+grep -q 'storage_recovery_prune_dind' "$ROOT/scripts/cleanup.sh" ||
+  fail "periodic aggressive cleanup does not reuse recent-image/build-cache reclaim"
+pass "watchdog and cleanup use the serialized storage-recovery path"
+
+grep -q "^STORAGE_RECOVERY_COOLDOWN_SECONDS=900$" "$ROOT/monitoring.env.example" ||
+  fail "watchdog storage recovery cooldown default missing"
+grep -q 'storage_recovery_last_attempt_at > 0 && elapsed < STORAGE_RECOVERY_COOLDOWN_SECONDS' "$ROOT/scripts/watchdog.sh" ||
+  fail "watchdog does not suppress repeated insufficient recovery attempts"
+grep -q 'offline y ${service} permanece pausado por almacenamiento; no se reinicia' "$ROOT/scripts/watchdog.sh" ||
+  fail "remote self-healing can restart a storage-paused listener"
+pass "insufficient recovery is protected from restart/reclaim storms"
+
+printf '\nstorage emergency recovery tests passed\n'
+ "$ACTION_LOG" ||
+  fail "pressure reclaim did not execute Docker-safe prune after initial idle proof"
+! grep -q '^cache:' "$ACTION_LOG" ||
+  fail "pressure reclaim deleted runner cache after activity changed while waiting on the lease"
+pass "pressure reclaim revalidates idle before destructive cache/workspace cleanup"
+
+storage_usage_percent() { printf '69\n'; }
+storage_reserve_satisfied() { return 0; }
+wait_runner_healthy() { return 0; }
+compose() {
+  if [[ "${1:-}" == "up" || "${1:-}" == "stop" ]]; then
+    return 0
+  fi
+  return 0
+}
+recover_storage_paused_runner_if_possible runner-01 ||
+  fail "recovered listener was rejected"
+[[ ! -f "$(storage_pause_marker runner-01)" ]] ||
+  fail "healthy recovered listener kept its pause marker"
+pass "recovery below DISK_RECOVERY_PERCENT re-enables only a marked listener after health"
+
+watchdog_calls="$(
+  grep -Fc '"${SCRIPT_DIR}/recover-storage.sh" "--${mode}"' "$ROOT/scripts/watchdog.sh" || true
+)"
+[[ "$watchdog_calls" -eq 1 ]] ||
+  fail "watchdog must invoke the storage coordinator exactly once per cycle (found $watchdog_calls)"
+grep -q 'with_cleanup_lock run_emergency_recovery_locked' "$ROOT/scripts/recover-storage.sh" ||
+  fail "emergency coordinator does not reuse the global cleanup lock"
+grep -q 'storage_recovery_prune_dind' "$ROOT/scripts/cleanup.sh" ||
+  fail "periodic aggressive cleanup does not reuse recent-image/build-cache reclaim"
+pass "watchdog and cleanup use the serialized storage-recovery path"
+
+grep -q "^STORAGE_RECOVERY_COOLDOWN_SECONDS=900$" "$ROOT/monitoring.env.example" ||
+  fail "watchdog storage recovery cooldown default missing"
+grep -q 'storage_recovery_last_attempt_at > 0 && elapsed < STORAGE_RECOVERY_COOLDOWN_SECONDS' "$ROOT/scripts/watchdog.sh" ||
+  fail "watchdog does not suppress repeated insufficient recovery attempts"
+grep -q 'offline y ${service} permanece pausado por almacenamiento; no se reinicia' "$ROOT/scripts/watchdog.sh" ||
+  fail "remote self-healing can restart a storage-paused listener"
+pass "insufficient recovery is protected from restart/reclaim storms"
+
+printf '\nstorage emergency recovery tests passed\n'
+ "$ACTION_LOG" ||
+  fail "pause marker failure still stopped the listener"
+unset -f touch
+pass "marker allocation failure leaves the listener untouched"
+
 MOCK_JOB_STATE=busy
 emergency_reclaim_runner_locked runner-01 01
 grep -q '^prune:docker-ci-01$' "$ACTION_LOG" ||
