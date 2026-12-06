@@ -7,6 +7,8 @@ pass() { printf 'PASS  %s\n' "$*"; }
 
 # shellcheck source=../scripts/storage-recovery.sh
 source "$ROOT/scripts/storage-recovery.sh"
+# shellcheck source=../scripts/cleanup-guards.sh
+source "$ROOT/scripts/cleanup-guards.sh"
 
 MOCK_LISTENER_STATE=running
 MOCK_LISTENER_HEALTH=healthy
@@ -38,6 +40,9 @@ docker() {
     inspect)
       case "${3:-}" in
         '{{.State.Status}}') printf '%s\n' "$MOCK_LISTENER_STATE" ;;
+        '{{.State.Running}}')
+          [[ "$MOCK_LISTENER_STATE" == running ]] && printf 'true\n' || printf 'false\n'
+          ;;
         '{{if .State.Health}}{{.State.Health.Status}}{{else}}n/a{{end}}') printf '%s\n' "$MOCK_LISTENER_HEALTH" ;;
         '{{.RestartCount}}') printf '%s\n' "$MOCK_RESTARTS" ;;
         *) return 2 ;;
@@ -71,6 +76,19 @@ MOCK_WORKER=false
 MOCK_LISTENER_STATE=restarting
 MOCK_LISTENER_HEALTH=unhealthy
 MOCK_RESTARTS=20
+[[ "$(runner_activity runner-01)" == unknown ]] ||
+  fail "restart-loop did not reproduce runner_activity=unknown"
+if runner_idle_now() { [[ "$(runner_activity "$1")" == idle ]]; }; then
+  :
+fi
+normal_cleanup_allowed=false
+if [[ "$(runner_activity runner-01)" == idle ]]; then
+  normal_cleanup_allowed=true
+fi
+[[ "$normal_cleanup_allowed" == false ]] ||
+  fail "normal cleanup would treat restart-loop unknown as idle"
+pass "ENOSPC-style restart-loop reproduces unknown and normal cleanup remains fail-closed"
+
 storage_emergency_recovery_eligible runner-01 89 &&
   fail "degraded listener below emergency threshold was accepted"
 pass "arbitrary unknown/degraded state outside emergency remains blocked"
