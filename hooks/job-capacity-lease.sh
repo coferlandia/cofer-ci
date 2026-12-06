@@ -24,10 +24,8 @@ _capacity_lease_holder() {
   [[ -n "$lock_file" && -n "$state_file" ]] || return 78
   [[ "$timeout" =~ ^[0-9]+$ ]] || return 78
 
-  mkdir -p "$(dirname -- "$lock_file")" "$(dirname -- "$state_file")"
-  if [[ ! -e "$lock_file" ]]; then
-    : > "$lock_file" || return 73
-  fi
+  [[ -r "$lock_file" ]] || return 73
+  mkdir -p "$(dirname -- "$state_file")"
 
   exec {fd}<"$lock_file"
   if [[ "$mode" == exclusive ]]; then
@@ -86,7 +84,8 @@ start_job_capacity_lease() {
   fi
 
   mode="$(capacity_lease_mode)"
-  mkdir -p "$(dirname -- "$lock_file")" "$(dirname -- "$state_file")"
+  [[ -r "$lock_file" ]] || return 73
+  mkdir -p "$(dirname -- "$state_file")"
 
   nohup bash "${BASH_SOURCE[0]}" __hold "$mode" "$lock_file" "$state_file" "$timeout" \
     >/dev/null 2>&1 &
