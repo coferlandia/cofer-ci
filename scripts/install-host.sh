@@ -62,6 +62,13 @@ if ! mountpoint -q "$CI_STORAGE_ROOT"; then
   mount "$CI_STORAGE_ROOT"
 fi
 
+mkdir -p "$CI_STORAGE_ROOT/coordination"
+chown 1001:123 "$CI_STORAGE_ROOT/coordination"
+chmod 0775 "$CI_STORAGE_ROOT/coordination"
+touch "$CI_STORAGE_ROOT/coordination/heavy-jobs.lock"
+chown 1001:123 "$CI_STORAGE_ROOT/coordination/heavy-jobs.lock"
+chmod 0644 "$CI_STORAGE_ROOT/coordination/heavy-jobs.lock"
+
 # Precrear el lock global evita depender de crear un inode nuevo cuando el
 # filesystem ya está bajo presión extrema.
 touch "$CI_STORAGE_ROOT/.cleanup.lock"
