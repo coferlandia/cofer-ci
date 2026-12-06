@@ -234,13 +234,13 @@ name="$1"
 marker='PostgreSQL init process complete; ready for start up.'
 
 for _ in $(seq 1 80); do
-  if docker logs "$name" 2>&1 | grep -Fq "$marker"; then
+  if docker logs "$name" 2>&1 | grep -F "$marker" >/dev/null; then
     break
   fi
   sleep 0.25
 done
 
-docker logs "$name" 2>&1 | grep -Fq "$marker"
+docker logs "$name" 2>&1 | grep -F "$marker" >/dev/null
 
 stable=0
 for _ in $(seq 1 20); do
