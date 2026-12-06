@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# Cada runner tiene su propio Docker daemon. El lease compartido impide que
-# la limpieza del host toque este runner mientras comienza un job.
+# Cada runner tiene su propio Docker daemon. El lease por runner coordina la
+# limpieza; el lease de capacidad coordina jobs pesados durante toda su vida.
 set -uo pipefail
 # shellcheck source=cache-pressure.sh
 source "/opt/runner-hooks/cache-pressure.sh"
 # shellcheck source=runner-lease.sh
 source "/opt/runner-hooks/runner-lease.sh"
+# shellcheck source=job-capacity-lease.sh
+source "/opt/runner-hooks/job-capacity-lease.sh"
 
 log() {
   printf '[pre-job] %s\n' "$*"
@@ -33,11 +35,26 @@ pre_job_main() {
   docker system df || true
 }
 
+capacity_started=false
+if [[ -n "${DOCKER_HOST:-}" ]]; then
+  start_job_capacity_lease
+  rc=$?
+  if [[ "$rc" -ne 0 ]]; then
+    log "ERROR: no se obtuvo el lease global de capacidad (rc=$rc)"
+    exit "$rc"
+  fi
+  capacity_started=true
+fi
+
 if with_runner_cleanup_lease pre_job_main; then
   exit 0
 fi
 
 rc=$?
+if [[ "$capacity_started" == true ]]; then
+  stop_job_capacity_lease >/dev/null 2>&1 || true
+fi
+
 if [[ "$rc" -eq 75 ]]; then
   log "ERROR: no se obtuvo el lease de almacenamiento; se evita iniciar el job durante una limpieza"
 else

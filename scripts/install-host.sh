@@ -62,6 +62,13 @@ if ! mountpoint -q "$CI_STORAGE_ROOT"; then
   mount "$CI_STORAGE_ROOT"
 fi
 
+mkdir -p "$CI_STORAGE_ROOT/coordination"
+chown 1001:123 "$CI_STORAGE_ROOT/coordination"
+chmod 0775 "$CI_STORAGE_ROOT/coordination"
+touch "$CI_STORAGE_ROOT/coordination/heavy-jobs.lock"
+chown 1001:123 "$CI_STORAGE_ROOT/coordination/heavy-jobs.lock"
+chmod 0644 "$CI_STORAGE_ROOT/coordination/heavy-jobs.lock"
+
 for index in 01 02 03; do
   mkdir -p     "$CI_STORAGE_ROOT/runner-${index}"     "$CI_STORAGE_ROOT/work-${index}"     "$CI_STORAGE_ROOT/cache-${index}/toolcache"     "$CI_STORAGE_ROOT/cache-${index}/nuget"     "$CI_STORAGE_ROOT/cache-${index}/npm"     "$CI_STORAGE_ROOT/cache-${index}/pip"     "$CI_STORAGE_ROOT/cache-${index}/tmp"     "$CI_STORAGE_ROOT/docker-${index}"     "$CI_STORAGE_ROOT/certs-${index}"
 
