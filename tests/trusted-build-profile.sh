@@ -25,6 +25,8 @@ GITHUB_WORKFLOW_REF="$TRUSTED_BUILD_WORKFLOW_REF"
 [[ "$(capacity_lease_mode)" == exclusive ]] || fail "trusted exact workflow must use exclusive lease"
 GITHUB_WORKFLOW_REF='coferlandia/other/.github/workflows/trusted-sim-image-build.yml@refs/heads/main'
 [[ "$(capacity_lease_mode)" == shared ]] || fail "same workflow name in another repo must not obtain exclusive lease"
+GITHUB_WORKFLOW_REF='coferlandia/flow/.github/workflows/trusted-sim-image-build.yml@refs/pull/333/merge'
+[[ "$(capacity_lease_mode)" == shared ]] || fail "unmerged workflow ref must not obtain exclusive lease"
 pass "workflow identity selects exclusive lease exactly"
 
 TMP="$(mktemp -d)"
@@ -40,6 +42,30 @@ start_job_capacity_lease || fail "shared capacity lease did not start"
 stop_job_capacity_lease || fail "shared capacity lease did not stop"
 [[ ! -e "$RUNNER_CAPACITY_STATE_FILE" ]] || fail "capacity lease state remained after stop"
 pass "capacity lease lifecycle persists across hook boundaries"
+
+shared_state="$TMP/shared-state"
+exclusive_state="$TMP/exclusive-state"
+RUNNER_CAPACITY_LEASE_WAIT_SECONDS=0
+GITHUB_WORKFLOW_REF='coferlandia/flow/.github/workflows/ordinary.yml@refs/heads/main'
+RUNNER_CAPACITY_STATE_FILE="$shared_state"
+start_job_capacity_lease || fail "shared lease holder did not start"
+
+GITHUB_WORKFLOW_REF="$TRUSTED_BUILD_WORKFLOW_REF"
+RUNNER_CAPACITY_STATE_FILE="$exclusive_state"
+set +e
+start_job_capacity_lease
+rc=$?
+set -e
+[[ "$rc" -eq 75 ]] || fail "exclusive lease under active shared job returned $rc instead of 75"
+
+RUNNER_CAPACITY_STATE_FILE="$shared_state"
+stop_job_capacity_lease || fail "shared lease holder did not stop"
+GITHUB_WORKFLOW_REF="$TRUSTED_BUILD_WORKFLOW_REF"
+RUNNER_CAPACITY_STATE_FILE="$exclusive_state"
+RUNNER_CAPACITY_LEASE_WAIT_SECONDS=2
+start_job_capacity_lease || fail "exclusive trusted lease did not start after shared jobs drained"
+stop_job_capacity_lease || fail "exclusive trusted lease did not stop"
+pass "trusted build waits for ordinary heavy jobs and then obtains exclusive capacity"
 
 grep -Fq 'start_job_capacity_lease' "$ROOT/hooks/pre-job.sh" ||
   fail "pre-job does not start whole-job capacity lease"
