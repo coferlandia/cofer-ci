@@ -248,8 +248,8 @@ cleanup_heavy_runner_locked() {
         warn "dry-run: ${runner} sería pausado por emergencia de disco (${usage}%)"
       else
         warn "${runner}: uso ${usage}% después de reclaim; se pausa el listener idle"
-        compose stop "$runner" >/dev/null 2>&1 || true
-        touch "$marker"
+        pause_storage_listener "$runner" ||
+          warn "${runner}: no se pudo establecer una pausa de storage recuperable"
       fi
     fi
   fi
