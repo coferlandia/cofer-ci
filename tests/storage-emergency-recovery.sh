@@ -232,8 +232,17 @@ grep -q '^prune:docker-ci-01$' "$ACTION_LOG" ||
 pass "pressure reclaim revalidates idle before destructive cache/workspace cleanup"
 
 touch "$(storage_pause_marker runner-01)"
-storage_usage_percent() { printf '69\n'; }
+MOCK_RECOVERY_USAGE=75
+storage_usage_percent() { printf '%s\n' "$MOCK_RECOVERY_USAGE"; }
 storage_reserve_satisfied() { return 0; }
+if recovery_pressure_satisfied; then
+  fail "pressure coordinator stopped reclaim above recovery threshold while a pause marker remained"
+fi
+MOCK_RECOVERY_USAGE=69
+recovery_pressure_satisfied ||
+  fail "pressure coordinator did not accept a paused listener once recovery threshold was reached"
+pass "pause markers keep pressure reclaim active until DISK_RECOVERY_PERCENT"
+
 wait_runner_healthy() { return 0; }
 compose() {
   if [[ "${1:-}" == "up" || "${1:-}" == "stop" ]]; then
