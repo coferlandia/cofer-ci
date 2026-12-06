@@ -7,6 +7,8 @@ source "${SCRIPT_DIR}/common.sh"
 source "${SCRIPT_DIR}/cleanup-guards.sh"
 # shellcheck source=storage-policy.sh
 source "${SCRIPT_DIR}/storage-policy.sh"
+# shellcheck source=storage-recovery.sh
+source "${SCRIPT_DIR}/storage-recovery.sh"
 # shellcheck source=loop-maintenance.sh
 source "${SCRIPT_DIR}/loop-maintenance.sh"
 
@@ -160,36 +162,14 @@ prune_dind_soft_budget() {
 
 prune_dind_aggressive() {
   local dind="$1"
-
-  if ! compose exec -T "$dind" docker info >/dev/null 2>&1; then
-    warn "${dind}: Docker CI no responde; se omite prune agresivo"
-    return 0
-  fi
-
-  if [[ "$CLEANUP_DRY_RUN" == true ]]; then
-    log "dry-run: ${dind} ejecutaría prune agresivo de imágenes/build cache"
-    return 0
-  fi
-
-  compose exec -T "$dind" docker image prune -af --filter 'until=24h' >/dev/null 2>&1 || true
-  compose exec -T "$dind" docker builder prune -af     --keep-storage "${BUILDKIT_CACHE_EMERGENCY_KEEP:-1GB}" >/dev/null 2>&1 || true
-  compose exec -T "$dind" docker buildx prune -af     --max-used-space "${BUILDKIT_CACHE_EMERGENCY_KEEP:-1GB}" >/dev/null 2>&1 || true
+  storage_recovery_prune_dind "$dind"
 }
 
 recover_paused_runner_if_possible() {
-  local runner="$1" marker="$2" usage
+  local runner="$1" marker="$2"
 
   [[ -f "$marker" ]] || return 0
-  usage="$(storage_usage_percent)"
-  if (( usage <= ${DISK_RECOVERY_PERCENT:-70} )); then
-    if [[ "$CLEANUP_DRY_RUN" == true ]]; then
-      log "dry-run: ${runner} sería reiniciado al estar bajo el umbral de recuperación"
-      return 0
-    fi
-    log "${runner}: almacenamiento recuperado (${usage}%). Reiniciando runner pausado."
-    compose up -d "$runner" >/dev/null
-    rm -f -- "$marker"
-  fi
+  recover_storage_paused_runner_if_possible "$runner"
 }
 
 cleanup_heavy_runner_locked() {
@@ -200,6 +180,11 @@ cleanup_heavy_runner_locked() {
   local work="${CI_STORAGE_ROOT}/work-${index}"
   local marker="${CI_STORAGE_ROOT}/.${runner}-paused-disk"
   local activity usage
+
+  if [[ -f "$marker" ]]; then
+    recover_paused_runner_if_possible "$runner" "$marker" || true
+    return 0
+  fi
 
   if ! runner_idle_now "$runner"; then
     return 0
@@ -233,11 +218,11 @@ cleanup_heavy_runner_locked() {
   fi
 
   usage="$(storage_usage_percent)"
-  if (( usage >= ${DISK_AGGRESSIVE_PERCENT:-82} )); then
+  if (( usage >= ${DISK_AGGRESSIVE_PERCENT:-82} )) || storage_reserve_breached; then
     if ! runner_idle_now "$runner"; then
       return 0
     fi
-    log "${runner}: umbral agresivo (${usage}%). Reduciendo cachés y workspace."
+    log "${runner}: presión global/agresiva (${usage}%). Reduciendo cachés, workspace e imágenes/build cache no referenciados."
     prune_dind_aggressive "$dind"
     apply_workspace_policy "$runner" "$work" true
     if runner_idle_now "$runner"; then
@@ -271,11 +256,8 @@ cleanup_heavy_runner_locked() {
 }
 
 cleanup_heavy_runner() {
-  local index="$1" runner marker rc
+  local index="$1" runner rc
   runner="runner-${index}"
-  marker="${CI_STORAGE_ROOT}/.${runner}-paused-disk"
-
-  recover_paused_runner_if_possible "$runner" "$marker"
 
   if with_runner_lease "$runner" cleanup_heavy_runner_locked "$index"; then
     return 0
@@ -295,7 +277,13 @@ cleanup_gate_locked() {
   local runner=runner-04
   local cache="${CI_STORAGE_ROOT}/cache-04"
   local work="${CI_STORAGE_ROOT}/work-04"
+  local marker="${CI_STORAGE_ROOT}/.${runner}-paused-disk"
   local activity usage
+
+  if [[ -f "$marker" ]]; then
+    recover_paused_runner_if_possible "$runner" "$marker" || true
+    return 0
+  fi
 
   if ! runner_idle_now "$runner"; then
     return 0
@@ -322,7 +310,7 @@ cleanup_gate_locked() {
   fi
 
   usage="$(storage_usage_percent)"
-  if (( usage >= ${DISK_AGGRESSIVE_PERCENT:-82} )); then
+  if (( usage >= ${DISK_AGGRESSIVE_PERCENT:-82} )) || storage_reserve_breached; then
     if ! runner_idle_now "$runner"; then
       return 0
     fi
