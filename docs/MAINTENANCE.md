@@ -71,7 +71,7 @@ Cada runner pesado ejecuta hooks sobre su Docker-in-Docker exclusivo:
 - elimina contenedores residuales;
 - elimina redes no usadas;
 - elimina volúmenes no usados;
-- conserva imágenes y build cache recientes salvo presión/presupuesto.
+- conserva imágenes y build cache salvo reclaim por presión/presupuesto.
 
 El Gate no ejecuta Docker-in-Docker.
 
@@ -83,7 +83,7 @@ sudo ./scripts/cleanup.sh
 
 El timer ejecuta el script aproximadamente una vez por hora. Cada runner idle se procesa independientemente; un runner busy/unknown o con lease ocupado se salta sin afectar a los demás.
 
-En operación normal (filesystem CI por debajo de `DISK_WARN_PERCENT`) no se aplican presupuestos por tamaño. Se conserva el estado reciente aunque sea grande y sólo actúan retenciones conservadoras por antigüedad y limpieza de temporales/objetos vencidos.
+En operación normal (filesystem CI por debajo de `DISK_WARN_PERCENT`) no se aplican presupuestos por tamaño. Se conservan las imágenes DinD, incluso si su fecha de creación es antigua; la limpieza normal de contenedores/redes/volúmenes no elimina imágenes. La retención por antigüedad continúa para workspaces y caches de paquetes. En el Docker del host, el prune existente sigue limitado a imágenes CI no referenciadas con label `io.coferlandia.ci=true` y edad de creación superior a `IMAGE_RETENTION_HOURS` (72 h por defecto).
 
 Cuando el filesystem CI alcanza el umbral de advertencia, los siguientes valores pasan a ser **soft budgets de reclaim para runners idle**, no límites de ejecución:
 
@@ -101,7 +101,7 @@ BUILDKIT_CACHE_KEEP=6GB
 - npm/pip/nuget vencidos se depuran por edad aun sin presión;
 - workspaces vencidos se eliminan por antigüedad aun sin presión, pero un workspace reciente grande se conserva mientras haya capacidad;
 - desde 75% se usan los soft budgets para reclamar estado regenerable de runners idle;
-- desde 82% se aplica reclaim agresivo; desde 90% se mantiene la protección de emergencia;
+- desde 82% o con reserva global comprometida se aplica reclaim agresivo de imágenes DinD no referenciadas y build cache; desde 90% se mantiene la protección de emergencia;
 - no se manipulan packs Git individualmente: cuando corresponde reclaim se elimina el checkout regenerable completo.
 
 Los valores son objetivos de mantenimiento bajo presión, no capacidad máxima de un workflow.

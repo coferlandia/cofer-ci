@@ -133,14 +133,14 @@ prune_dind_normal() {
   fi
 
   if [[ "$CLEANUP_DRY_RUN" == true ]]; then
-    log "dry-run: ${dind} ejecutaría prune conservador de contenedores/redes/volúmenes e imágenes vencidas"
+    log "dry-run: ${dind} ejecutaría prune conservador de contenedores/redes/volúmenes; conserva imágenes"
     return 0
   fi
 
   compose exec -T "$dind" docker container prune -f >/dev/null 2>&1 || true
   compose exec -T "$dind" docker network prune -f >/dev/null 2>&1 || true
   compose exec -T "$dind" docker volume prune -f >/dev/null 2>&1 || true
-  compose exec -T "$dind" docker image prune -af     --filter "until=${IMAGE_RETENTION_HOURS:-72}h" >/dev/null 2>&1 || true
+  log "${dind}: limpieza normal conserva imágenes; reclaim de imágenes sólo bajo presión"
 }
 
 prune_dind_soft_budget() {
