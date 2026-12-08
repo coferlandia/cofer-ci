@@ -70,4 +70,58 @@ grep -q 'delete_expired_package_cache "$cache"' "$ROOT/scripts/cleanup.sh" ||
   fail "package age retention is not wired through scoped helper"
 pass "per-runner cache and DinD budgets are wired"
 
+# Execute the normal prune helper in isolation, without starting the host cleanup CLI.
+# Every Docker command is captured by the compose fixture; no daemon is contacted.
+normal_helper="$TMP_ROOT/prune-dind-normal.sh"
+sed -n '/^prune_dind_normal() {$/,/^}$/p' "$ROOT/scripts/cleanup.sh" > "$normal_helper"
+source "$normal_helper"
+declare -F prune_dind_normal >/dev/null || fail "normal DinD cleanup helper missing"
+source "$ROOT/scripts/storage-recovery.sh"
+
+trace="$TMP_ROOT/docker-actions"
+MOCK_DIND_AVAILABLE=true
+compose() {
+  printf '%s\n' "$*" >> "$trace"
+  if [[ "$*" == "exec -T docker-ci-01 docker info" ]]; then
+    [[ "$MOCK_DIND_AVAILABLE" == true ]]
+  else
+    return 0
+  fi
+}
+log() { :; }
+warn() { :; }
+
+CLEANUP_DRY_RUN=false
+: > "$trace"
+prune_dind_normal docker-ci-01
+expected=
+exec -T docker-ci-01 docker info\nexec -T docker-ci-01 docker container prune -f\nexec -T docker-ci-01 docker network prune -f\nexec -T docker-ci-01 docker volume prune -f'
+[[ "$(cat "$trace")" == "$expected" ]] ||
+  fail "normal DinD cleanup must preserve all images regardless of creation age"
+pass "normal DinD cleanup retains reusable images and still reclaims residual objects"
+
+CLEANUP_DRY_RUN=true
+: > "$trace"
+prune_dind_normal docker-ci-01
+[[ "$(cat "$trace")" == "exec -T docker-ci-01 docker info" ]] ||
+  fail "normal DinD dry-run invoked destructive commands"
+storage_recovery_prune_dind docker-ci-01
+[[ "$(cat "$trace")" == 
+exec -T docker-ci-01 docker info\nexec -T docker-ci-01 docker info' ]] ||
+  fail "pressure DinD dry-run invoked destructive commands"
+pass "normal and pressure cleanup dry-run only inspect the daemon"
+
+CLEANUP_DRY_RUN=false
+MOCK_DIND_AVAILABLE=false
+: > "$trace"
+prune_dind_normal docker-ci-01
+[[ "$(cat "$trace")" == "exec -T docker-ci-01 docker info" ]] ||
+  fail "normal cleanup proceeded after unavailable daemon"
+MOCK_DIND_AVAILABLE=true
+: > "$trace"
+storage_recovery_prune_dind docker-ci-01
+grep -Fxq 'exec -T docker-ci-01 docker image prune -af' "$trace" ||
+  fail "pressure reclaim lost unused image eviction"
+pass "unavailable daemon is skipped and pressure reclaim still evicts unused images"
+
 printf '\ncache retention tests passed\n'
