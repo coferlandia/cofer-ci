@@ -2,6 +2,22 @@
 
 ## Active Records
 
+## DECISION-20261208-001 - Capacidad estable y validación proporcional
+
+Status: accepted
+Date: 2026-12-08
+Area: architecture / validation
+
+Decision:
+Coferlandia CI ofrece una capacidad compartida estable, con arquitectura, recursos, aislamiento y límites conocidos. Cada proyecto selecciona pruebas, frecuencia y superficie de ejecución según los invariantes afectados y el riesgo. Las pruebas especializadas o costosas se ejecutan en un entorno existente y autorizado que satisfaga sus requisitos. Cambios de capacidad compartida requieren una necesidad transversal demostrada y aprobación explícita.
+
+Para este paquete, Development y Qualification LOCAL sobre Durazno u otro entorno Linux local autorizado son la ruta preferente. La validación canónica y la evidencia vinculada al candidato siguen siendo obligatorias. El procedimiento de entrega local y el tratamiento de pruebas especializadas están en `RUNBOOK.md`. Los workflows GitHub existentes permanecen disponibles para su estrategia explícita; la entrega habitual no depende de minutos alojados por GitHub.
+
+Sources:
+- https://github.com/coferlandia/coferlandia-skills/issues/201
+- https://github.com/coferlandia/cofer-ci/issues/53
+- `RUNBOOK.md`
+
 ## DECISION-20261206-001 - Reserva global y recuperación de storage sin reinterpretar unknown
 
 Status: accepted
