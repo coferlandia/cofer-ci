@@ -94,8 +94,7 @@ warn() { :; }
 CLEANUP_DRY_RUN=false
 : > "$trace"
 prune_dind_normal docker-ci-01
-expected=
-exec -T docker-ci-01 docker info\nexec -T docker-ci-01 docker container prune -f\nexec -T docker-ci-01 docker network prune -f\nexec -T docker-ci-01 docker volume prune -f'
+expected=$'exec -T docker-ci-01 docker info\nexec -T docker-ci-01 docker container prune -f\nexec -T docker-ci-01 docker network prune -f\nexec -T docker-ci-01 docker volume prune -f'
 [[ "$(cat "$trace")" == "$expected" ]] ||
   fail "normal DinD cleanup must preserve all images regardless of creation age"
 pass "normal DinD cleanup retains reusable images and still reclaims residual objects"
@@ -106,8 +105,7 @@ prune_dind_normal docker-ci-01
 [[ "$(cat "$trace")" == "exec -T docker-ci-01 docker info" ]] ||
   fail "normal DinD dry-run invoked destructive commands"
 storage_recovery_prune_dind docker-ci-01
-[[ "$(cat "$trace")" == 
-exec -T docker-ci-01 docker info\nexec -T docker-ci-01 docker info' ]] ||
+[[ "$(cat "$trace")" == $'exec -T docker-ci-01 docker info\nexec -T docker-ci-01 docker info' ]] ||
   fail "pressure DinD dry-run invoked destructive commands"
 pass "normal and pressure cleanup dry-run only inspect the daemon"
 
