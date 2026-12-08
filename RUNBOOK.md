@@ -27,6 +27,14 @@ Consolidar los procedimientos mínimos para desarrollar, validar y operar Coferl
 
 Incluye sintaxis Bash, contrato Compose, tests del paquete, integridad del vendoring y catálogo Archivist.
 
+### Entrega LOCAL del paquete
+
+Usar un checkout aislado en Durazno (Linux/WSL o contenedor Linux local autorizado) con Bash, Python, jq, Docker y Compose disponibles. Verificar el engine y `docker compose version` antes de validar: un `SKIP` por falta de Docker no acredita el contrato completo. Seleccionar explícitamente `chat-coder + local-ci + merge` (o sus etapas equivalentes bajo el supervisor). Registrar Development y Qualification separadamente, con SHA exacto, base efectiva, fingerprint del perfil, comandos/resultados y revisión independiente; una falla o evidencia faltante impide readiness.
+
+Para una entrega LOCAL sin ejecución alojada por GitHub, verificar primero las reglas efectivas de rama y permisos. Si permiten la estrategia LOCAL, usar `[skip ci]` en los commits publicados de la PR (incluido el head inicial y cada corrección) y en el commit de integración a `main`. Confirmar ausencia de ejecuciones de los triggers `pull_request` y `push`. Conservar la PR, la revisión y las precondiciones normales de merge. Si un check remoto es obligatorio o las reglas no pueden verificarse, escalar al supervisor y resolver el conflicto antes de publicar/integrar; no deshabilitar checks requeridos ni utilizar bypass administrativo. El workflow existente y su perfil permanecen disponibles para la estrategia GITHUB_NATIVE explícita.
+
+La prueba `bash tests/heavy-runner-postgres-integration.sh` protege el comparador real de PostgreSQL y se ejecuta adicionalmente cuando el Test Impact afecta ese contrato (comparador, ejecución Docker/probes, timeout, cleanup de fixtures o dependencias relevantes). Ejecutarla en un daemon Docker descartable/local autorizado y aislado de producción y de otros probes; verificar Docker disponible y exigir el resultado PASS real, no SKIP. Para cambios ajenos al comparador, registrar en el plan la no aplicabilidad de esta prueba especializada; el perfil LOCAL canónico sigue siendo obligatorio. Las pruebas de infraestructura en el host destino son aceptación operativa separada, no parte del desarrollo rutinario.
+
 ## Estado y health checks
 
 ```bash

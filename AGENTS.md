@@ -6,6 +6,7 @@
 - Empezá cada tarea revisando `.agents/skills/using-project-skills/SKILL.md`; para desarrollo o debugging aplicá `software-development`.
 - Para ejecución Chat de Development/Qualification/Integration, cargá `.agents/prompts/BOOTSTRAP.md`; `.agents/prompts/registry.json` define alias y composición.
 - `.coferlandia/ci/profile.json` es el contrato de Qualification. La validación canónica es `./scripts/validate-package.sh`.
+- Aplicá la capacidad estable y validación proporcional de `DECISIONS.md`: preferí Development y Qualification LOCAL en un entorno autorizado siguiendo `RUNBOOK.md`. Las pruebas especializadas conservan sus invariantes y evidencia cuando corresponden; cambios de infraestructura compartida requieren necesidad transversal y aprobación explícita.
 - No debilites aislamiento, límites, leases, limpieza fail-closed, TLS interno ni la separación entre Docker CI y Docker productivo para hacer pasar un test.
 - Los jobs pesados usan `[self-hosted, coferlandia-ci]`; el Gate liviano usa `[self-hosted, coferlandia-ci-gate]`.
 - No publiques puertos nuevos ni montes `/var/run/docker.sock` del host en runners o workflows.
